@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ActualCoach 26/27" />
+  <title>ActualCoach 26/27 — European Edition</title>
+  <style>
+    /* ==========================================================================
+       ACTUALCOACH 26/27 — DESIGN TOKENS & THEMES (MODERN GECE vs RETRO 2003)
+       ========================================================================== */
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #131c31;
+      --bg-card-2: #1b2742;
+      --bg-elevated: #233254;
+      --border-color: #2d3f66;
+      --border-light: rgba(255,255,255,0.08);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --purple: #a855f7;
+      --header-bg: linear-gradient(180deg, #16223b 0%, #0f172a 100%);
+      --btn-grad: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      --btn-sec-bg: #1e293b;
+      --bevel-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 4px 12px rgba(0,0,0,0.35);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-main: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.theme-retro {
+      --bg-main: #b7c4d4;
+      --bg-card: #d9e1eb;
+      --bg-card-2: #c9d4e2;
+      --bg-elevated: #e8eef5;
+      --border-color: #6b7f99;
+      --border-light: #ffffff;
+      --text-main: #0f1f36;
+      --text-muted: #3b4f6b;
+      --accent: #15803d;
+      --accent-dark: #166534;
+      --gold: #b45309;
+      --danger: #b91c1c;
+      --info: #0369a1;
+      --purple: #6d28d9;
+      --header-bg: linear-gradient(180deg, #2b547e 0%, #1c3959 100%);
+      --btn-grad: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      --btn-sec-bg: #cbd5e1;
+      --bevel-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #7b8fa8, 0 2px 4px rgba(0,0,0,0.2);
+      --radius: 6px;
+      --radius-sm: 4px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* App Shell */
+    #app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(74px + var(--safe-bottom));
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    body.on-intro #app {
+      padding-bottom: var(--safe-bottom);
+    }
+
+    /* Top Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #f8fafc;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
+
+    .top-club {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .top-club-info {
+      min-width: 0;
+    }
+
+    .top-club-name {
+      font-weight: 800;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #ffffff;
+    }
+
+    .top-club-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Cards & Containers */
+    .screen {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--bevel-shadow);
+      width: 100%;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      text-align: center;
+      color: var(--text-main);
+      background: var(--btn-sec-bg);
+      box-shadow: var(--bevel-shadow);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--btn-grad);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border-color: #b45309;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+      border-color: #991b1b;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-block { width: 100%; }
+
+    /* Form Controls */
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 28px;
+    }
+
+    /* Intro Screen */
+    .intro-hero {
+      text-align: center;
+      padding: 18px 14px;
+      background: radial-gradient(circle at 50% 0%, rgba(16,185,129,0.22), transparent 70%), var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--bevel-shadow);
+    }
+
+    .intro-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin: 8px 0 4px 0;
+      background: linear-gradient(90deg, #34d399, #fbbf24, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    body.theme-retro .intro-title {
+      background: none;
+      -webkit-text-fill-color: #1c3959;
+      text-shadow: 1px 1px 0 #ffffff;
+    }
+
+    .intro-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Club Crest SVG */
+    .crest {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Hub Indicators */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Classic ActualCoach Grid Menu */
+    .hub-menu {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    @media (min-width: 640px) {
+      .hub-menu { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .hub-tile {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: var(--bevel-shadow);
+      text-align: center;
+    }
+    .hub-tile:active { transform: scale(0.96); }
+    .hub-tile .tile-ico { font-size: 20px; line-height: 1; }
+
+    /* Next Match Banner */
+    .next-match-card {
+      background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(56,189,248,0.08)), var(--bg-card);
+      border: 1px solid var(--accent);
+    }
+
+    .matchup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0 12px 0;
+    }
+
+    .matchup-team {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .matchup-team-name {
+      font-weight: 800;
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .vs-badge {
+      font-weight: 900;
+      font-size: 13px;
+      color: var(--gold);
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-color);
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+
+    /* Sticky Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding-bottom: var(--safe-bottom);
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.3);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 4px;
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      background: rgba(16,185,129,0.09);
+    }
+
+    .nav-ico { font-size: 18px; line-height: 1; }
+
+    /* Mini Pitch */
+    .pitch {
+      background: repeating-linear-gradient(
+        180deg,
+        #15803d 0px,
+        #15803d 26px,
+        #166534 26px,
+        #166534 52px
+      );
+      border: 2px solid rgba(255,255,255,0.6);
+      border-radius: var(--radius-sm);
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .pitch-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pitch-node {
+      background: rgba(15,23,42,0.88);
+      color: #ffffff;
+      border: 1.5px solid #34d399;
+      border-radius: 8px;
+      padding: 4px 5px;
+      min-width: 56px;
+      max-width: 78px;
+      text-align: center;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    .pitch-node.selected {
+      border-color: #fbbf24;
+      background: #b45309;
+      transform: scale(1.06);
+    }
+
+    .pitch-node.out-of-pos {
+      border-color: #ef4444;
+    }
+
+    .pitch-ovr {
+      font-weight: 900;
+      font-size: 12px;
+      color: #fbbf24;
+    }
+
+    .pitch-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 800;
+      background: var(--bg-card-2);
+    }
+
+    tr.my-row {
+      background: rgba(16,185,129,0.16);
+      font-weight: 800;
+    }
+
+    /* Zone markers */
+    .zone-ucl { border-left: 4px solid #38bdf8; }
+    .zone-uel { border-left: 4px solid #f59e0b; }
+    .zone-uecl { border-left: 4px solid #10b981; }
+    .zone-rel { border-left: 4px solid #ef4444; }
+
+    /* Player Row */
+    .player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+
+    .player-row.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(245,158,11,0.35);
+    }
+
+    .pos-badge {
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 3px 6px;
+      border-radius: 5px;
+      color: #fff;
+      min-width: 28px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .pos-KL { background: #d97706; }
+    .pos-DF { background: #2563eb; }
+    .pos-OS { background: #059669; }
+    .pos-FV { background: #dc2626; }
+
+    .stamina-bar {
+      width: 44px;
+      height: 6px;
+      background: rgba(0,0,0,0.35);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .stamina-fill {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    /* Live Match Screen */
+    .scoreboard {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .score-digits {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fbbf24;
+    }
+
+    .clock-pill {
+      display: inline-block;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .momentum-bar {
+      height: 10px;
+      width: 100%;
+      background: #334155;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      margin: 10px 0;
+    }
+
+    .commentary-box {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .comm-item {
+      font-size: 13px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card-2);
+      border-left: 3px solid var(--border-color);
+    }
+    .comm-goal { border-left-color: #10b981; background: rgba(16,185,129,0.14); font-weight: 700; }
+    .comm-card { border-left-color: #f59e0b; }
+    .comm-inj { border-left-color: #ef4444; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-card-2);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-height: 36px;
+      border: none;
+      border-radius: calc(var(--radius-sm) - 2px);
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .news-banner {
+      background: rgba(245,158,11,0.14);
+      border: 1px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body class="on-intro">
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. EUROPEAN LEAGUES & 2026/27 CLUBS DATABASE (6 LEAGUES, 114 CLUBS)
+         ------------------------------------------------------------------------ */
+      const LEAGUES_META = [
+        { id: 'serie_a', name: 'Serie A', country: 'İtalya', flag: '🇮🇹', ucl: 4, uel: 2, uecl: 1, rel: 3 },
+        { id: 'super_lig', name: 'Süper Lig', country: 'Türkiye', flag: '🇹🇷', ucl: 2, uel: 1, uecl: 2, rel: 3 },
+        { id: 'premier_league', name: 'Premier Lig', country: 'İngiltere', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', ucl: 4, uel: 2, uecl: 1, rel: 3 },
+        { id: 'la_liga', name: 'La Liga', country: 'İspanya', flag: '🇪🇸', ucl: 4, uel: 2, uecl: 1, rel: 3 },
+        { id: 'bundesliga', name: 'Bundesliga', country: 'Almanya', flag: '🇩🇪', ucl: 4, uel: 2, uecl: 1, rel: 3 },
+        { id: 'ligue_1', name: 'Ligue 1', country: 'Fransa', flag: '🇫🇷', ucl: 3, uel: 2, uecl: 1, rel: 3 }
+      ];
+
+      // [id, name, stadium, capacity, color1, color2, budgetM, tier]
+      const CLUBS_RAW = {
+        serie_a: [
+          ['inter', 'Inter', 'Giuseppe Meazza', 75817, '#010e80', '#000000', 85, 86],
+          ['milan', 'AC Milan', 'San Siro', 75817, '#fb090b', '#000000', 78, 84],
+          ['juventus', 'Juventus', 'Allianz Stadium', 41507, '#111111', '#ffffff', 80, 84],
+          ['napoli', 'Napoli', 'Diego Armando Maradona', 54726, '#12a0d7', '#ffffff', 72, 83],
+          ['atalanta', 'Atalanta', 'Gewiss Stadium', 24950, '#1e71b8', '#000000', 60, 82],
+          ['roma', 'AS Roma', 'Stadio Olimpico', 70634, '#8e1f2f', '#f0bc42', 58, 81],
+          ['lazio', 'Lazio', 'Stadio Olimpico', 70634, '#87d8f7', '#ffffff', 48, 80],
+          ['fiorentina', 'Fiorentina', 'Artemio Franchi', 43147, '#482e92', '#ffffff', 45, 79],
+          ['bologna', 'Bologna', 'Renato Dall\'Ara', 36462, '#1a2f48', '#a21c26', 42, 79],
+          ['torino', 'Torino', 'Olimpico Grande Torino', 28177, '#8a1e03', '#ffffff', 32, 76],
+          ['udinese', 'Udinese', 'Bluenergy Stadium', 25132, '#111111', '#ffffff', 28, 75],
+          ['como', 'Como 1907', 'Giuseppe Sinigaglia', 13602, '#0055a5', '#ffffff', 40, 76],
+          ['genoa', 'Genoa', 'Luigi Ferraris', 33205, '#a6192e', '#002b5c', 26, 75],
+          ['cagliari', 'Cagliari', 'Unipol Domus', 16416, '#a51c30', '#002350', 22, 74],
+          ['parma', 'Parma', 'Ennio Tardini', 22352, '#ffdd00', '#003399', 24, 74],
+          ['verona', 'Hellas Verona', 'Marcantonio Bentegodi', 31045, '#003399', '#ffd100', 20, 73],
+          ['lecce', 'Lecce', 'Via del Mare', 31533, '#d91e18', '#f9bf3b', 19, 73],
+          ['sassuolo', 'Sassuolo', 'Mapei Stadium', 21525, '#00a752', '#000000', 24, 74],
+          ['pisa', 'Pisa', 'Arena Garibaldi', 14000, '#003da5', '#000000', 16, 71],
+          ['cremonese', 'Cremonese', 'Giovanni Zini', 15191, '#b81d24', '#808080', 16, 71]
+        ],
+        super_lig: [
+          ['galatasaray', 'Galatasaray', 'RAMS Park', 53978, '#a90432', '#fdb912', 62, 82],
+          ['fenerbahce', 'Fenerbahçe', 'Ülker Stadyumu', 47834, '#002d72', '#ffed00', 60, 82],
+          ['besiktas', 'Beşiktaş', 'Tüpraş Stadyumu', 42590, '#111111', '#ffffff', 45, 79],
+          ['trabzonspor', 'Trabzonspor', 'Papara Park', 40782, '#630d27', '#38bdf8', 34, 77],
+          ['basaksehir', 'Başakşehir FK', 'Fatih Terim Stadyumu', 17156, '#f97316', '#1e3a8a', 26, 75],
+          ['samsunspor', 'Samsunspor', '19 Mayıs Stadyumu', 33919, '#dc2626', '#ffffff', 22, 75],
+          ['goztepe', 'Göztepe', 'Gürsel Aksel Stadyumu', 19713, '#dc2626', '#facc15', 22, 75],
+          ['eyupspor', 'Eyüpspor', 'Recep Tayyip Erdoğan', 13797, '#6d28d9', '#facc15', 18, 73],
+          ['kasimpasa', 'Kasımpaşa', 'Recep Tayyip Erdoğan', 13797, '#1d4ed8', '#ffffff', 17, 73],
+          ['konyaspor', 'Konyaspor', 'MEDAŞ Konya Büyükşehir', 42000, '#15803d', '#ffffff', 16, 73],
+          ['antalyaspor', 'Antalyaspor', 'Corendon Airlines Park', 32537, '#dc2626', '#ffffff', 16, 73],
+          ['alanyaspor', 'Alanyaspor', 'GAİN Park', 10128, '#f97316', '#15803d', 15, 72],
+          ['rizespor', 'Çaykur Rizespor', 'Çaykur Didi Stadyumu', 15332, '#15803d', '#2563eb', 15, 72],
+          ['gaziantep', 'Gaziantep FK', 'Kalyon Stadyumu', 33502, '#dc2626', '#111111', 15, 72],
+          ['kayserispor', 'Kayserispor', 'RHG Enertürk Enerji', 32864, '#dc2626', '#facc15', 14, 72],
+          ['kocaelispor', 'Kocaelispor', 'Kocaeli Stadyumu', 34712, '#15803d', '#111111', 14, 71],
+          ['genclerbirligi', 'Gençlerbirliği', 'Eryaman Stadyumu', 20560, '#dc2626', '#111111', 13, 71],
+          ['karagumruk', 'Fatih Karagümrük', 'Atatürk Olimpiyat', 74753, '#dc2626', '#111111', 13, 71]
+        ],
+        premier_league: [
+          ['arsenal', 'Arsenal', 'Emirates Stadium', 60704, '#ef0107', '#ffffff', 130, 88],
+          ['liverpool', 'Liverpool', 'Anfield', 61276, '#c8102e', '#ffffff', 128, 88],
+          ['mancity', 'Manchester City', 'Etihad Stadium', 53400, '#6cabdd', '#ffffff', 145, 88],
+          ['chelsea', 'Chelsea', 'Stamford Bridge', 40341, '#034694', '#ffffff', 115, 84],
+          ['newcastle', 'Newcastle Utd', 'St James\' Park', 52305, '#111111', '#ffffff', 95, 83],
+          ['astonvilla', 'Aston Villa', 'Villa Park', 42657, '#670e36', '#95bfe5', 85, 83],
+          ['tottenham', 'Tottenham', 'Tottenham Hotspur Stadium', 62850, '#132257', '#ffffff', 95, 83],
+          ['manutd', 'Manchester Utd', 'Old Trafford', 74310, '#da291c', '#fbe122', 110, 83],
+          ['brighton', 'Brighton', 'Amex Stadium', 31876, '#0057b8', '#ffffff', 68, 80],
+          ['forest', 'Nottingham Forest', 'City Ground', 30445, '#dd0000', '#ffffff', 62, 80],
+          ['fulham', 'Fulham', 'Craven Cottage', 25700, '#111111', '#ffffff', 55, 79],
+          ['brentford', 'Brentford', 'Gtech Community', 17250, '#e30613', '#ffffff', 52, 79],
+          ['bournemouth', 'Bournemouth', 'Vitality Stadium', 11307, '#da291c', '#111111', 54, 79],
+          ['crystalpalace', 'Crystal Palace', 'Selhurst Park', 25486, '#1b458f', '#c4122e', 54, 79],
+          ['westham', 'West Ham Utd', 'London Stadium', 62500, '#7a263a', '#1bb1e7', 65, 79],
+          ['everton', 'Everton', 'Bramley-Moore Dock', 52888, '#003399', '#ffffff', 52, 78],
+          ['wolves', 'Wolverhampton', 'Molineux Stadium', 31750, '#fdb913', '#111111', 48, 77],
+          ['leeds', 'Leeds United', 'Elland Road', 37608, '#ffffff', '#1d428a', 45, 76],
+          ['burnley', 'Burnley', 'Turf Moor', 21944, '#6c1d45', '#99d6ea', 40, 75],
+          ['sunderland', 'Sunderland', 'Stadium of Light', 49000, '#eb172b', '#ffffff', 40, 75]
+        ],
+        la_liga: [
+          ['realmadrid', 'Real Madrid', 'Santiago Bernabéu', 81044, '#ffffff', '#f59e0b', 145, 90],
+          ['barcelona', 'Barcelona', 'Spotify Camp Nou', 99354, '#a50044', '#004d98', 115, 89],
+          ['atletico', 'Atlético Madrid', 'Riyadh Air Metropolitano', 70460, '#cb3524', '#ffffff', 92, 85],
+          ['bilbao', 'Athletic Bilbao', 'San Mamés', 53289, '#ee2523', '#ffffff', 55, 82],
+          ['villarreal', 'Villarreal', 'Estadio de la Cerámica', 23008, '#ffe600', '#005187', 52, 81],
+          ['betis', 'Real Betis', 'Benito Villamarín', 60721, '#0bb363', '#ffffff', 48, 80],
+          ['sociedad', 'Real Sociedad', 'Reale Arena', 39313, '#0067b1', '#ffffff', 50, 80],
+          ['sevilla', 'Sevilla', 'Ramón Sánchez-Pizjuán', 43883, '#d4002a', '#ffffff', 38, 78],
+          ['girona', 'Girona', 'Montilivi', 14624, '#cd2534', '#ffffff', 38, 78],
+          ['celta', 'Celta Vigo', 'Abanca-Balaídos', 24791, '#8ac3ee', '#ffffff', 32, 77],
+          ['valencia', 'Valencia', 'Mestalla', 49430, '#ffffff', '#f97316', 34, 77],
+          ['osasuna', 'Osasuna', 'El Sadar', 23576, '#d91a21', '#0a346f', 28, 77],
+          ['mallorca', 'Mallorca', 'Son Moix', 23142, '#e20613', '#111111', 28, 76],
+          ['rayo', 'Rayo Vallecano', 'Campo de Vallecas', 14708, '#ffffff', '#dc2626', 24, 76],
+          ['getafe', 'Getafe', 'Coliseum', 16500, '#005999', '#ffffff', 25, 76],
+          ['espanyol', 'Espanyol', 'RCDE Stadium', 40000, '#007fc8', '#ffffff', 24, 75],
+          ['alaves', 'Alavés', 'Mendizorrotza', 19840, '#003da5', '#ffffff', 22, 75],
+          ['levante', 'Levante', 'Ciutat de València', 26354, '#004d98', '#a50044', 20, 74],
+          ['elche', 'Elche', 'Martínez Valero', 31388, '#008f39', '#ffffff', 19, 73],
+          ['oviedo', 'Real Oviedo', 'Carlos Tartiere', 30500, '#00529f', '#ffffff', 18, 73]
+        ],
+        bundesliga: [
+          ['bayern', 'Bayern Münih', 'Allianz Arena', 75024, '#dc052d', '#ffffff', 135, 88],
+          ['leverkusen', 'Bayer Leverkusen', 'BayArena', 30210, '#e32221', '#111111', 90, 85],
+          ['dortmund', 'Borussia Dortmund', 'Signal Iduna Park', 81365, '#fde100', '#111111', 88, 84],
+          ['leipzig', 'RB Leipzig', 'Red Bull Arena', 47069, '#dd0741', '#ffffff', 82, 83],
+          ['frankfurt', 'Eintracht Frankfurt', 'Deutsche Bank Park', 58000, '#e1000f', '#111111', 60, 81],
+          ['stuttgart', 'VfB Stuttgart', 'MHP Arena', 60058, '#e32219', '#ffffff', 56, 81],
+          ['freiburg', 'SC Freiburg', 'Europa-Park Stadion', 34700, '#111111', '#e30613', 42, 79],
+          ['wolfsburg', 'VfL Wolfsburg', 'Volkswagen Arena', 28917, '#65b32e', '#ffffff', 48, 79],
+          ['gladbach', 'B. Mönchengladbach', 'Borussia-Park', 54042, '#111111', '#10b981', 40, 78],
+          ['mainz', 'Mainz 05', 'Mewa Arena', 33305, '#ed1c24', '#ffffff', 34, 78],
+          ['werder', 'Werder Bremen', 'Weserstadion', 42100, '#1d9053', '#ffffff', 34, 78],
+          ['hoffenheim', 'TSG Hoffenheim', 'PreZero Arena', 30150, '#1961b5', '#ffffff', 36, 77],
+          ['augsburg', 'FC Augsburg', 'WWK Arena', 30660, '#ba3733', '#15803d', 28, 76],
+          ['unionberlin', 'Union Berlin', 'An der Alten Försterei', 22012, '#eb1923', '#ffffff', 30, 76],
+          ['stpauli', 'FC St. Pauli', 'Millerntor-Stadion', 29546, '#623a1a', '#ffffff', 24, 75],
+          ['heidenheim', 'Heidenheim', 'Voith-Arena', 15000, '#e2001a', '#003c7e', 22, 74],
+          ['koln', '1. FC Köln', 'RheinEnergieStadion', 50000, '#ed1c24', '#ffffff', 28, 75],
+          ['hamburg', 'Hamburger SV', 'Volksparkstadion', 57000, '#005b9e', '#ffffff', 30, 75]
+        ],
+        ligue_1: [
+          ['psg', 'Paris Saint-Germain', 'Parc des Princes', 47929, '#004170', '#da291c', 150, 88],
+          ['marsilya', 'O. Marsilya', 'Orange Vélodrome', 67394, '#2faee0', '#ffffff', 68, 82],
+          ['monaco', 'AS Monaco', 'Stade Louis II', 18523, '#e51b22', '#ffffff', 72, 82],
+          ['lille', 'Lille OSC', 'Stade Pierre-Mauroy', 50186, '#e01e13', '#1c2b59', 56, 81],
+          ['lyon', 'Olympique Lyon', 'Groupama Stadium', 59186, '#14387f', '#da291c', 58, 81],
+          ['nice', 'OGC Nice', 'Allianz Riviera', 36178, '#cc0000', '#111111', 48, 79],
+          ['lens', 'RC Lens', 'Stade Bollaert-Delelis', 38223, '#ec1c24', '#ffdd00', 44, 79],
+          ['strasbourg', 'Strasbourg', 'Stade de la Meinau', 26109, '#009fe3', '#ffffff', 42, 78],
+          ['rennes', 'Stade Rennais', 'Roazhon Park', 29778, '#e30613', '#111111', 46, 78],
+          ['brest', 'Stade Brestois', 'Francis-Le Blé', 15220, '#e30613', '#ffffff', 30, 77],
+          ['toulouse', 'Toulouse', 'Stadium de Toulouse', 33150, '#5f259f', '#ffffff', 28, 76],
+          ['nantes', 'FC Nantes', 'La Beaujoire', 35322, '#ffed00', '#009640', 26, 76],
+          ['auxerre', 'AJ Auxerre', 'Abbé-Deschamps', 18541, '#0055a5', '#ffffff', 24, 75],
+          ['reims', 'Stade de Reims', 'Auguste-Delaune', 20546, '#d71920', '#ffffff', 26, 76],
+          ['angers', 'Angers SCO', 'Raymond Kopa', 19800, '#111111', '#ffffff', 20, 74],
+          ['lehavre', 'Le Havre', 'Stade Océane', 25178, '#87ceeb', '#002366', 20, 74],
+          ['lorient', 'FC Lorient', 'Stade du Moustoir', 18110, '#f97316', '#111111', 22, 74],
+          ['parisfc', 'Paris FC', 'Stade Charléty', 19151, '#1d4ed8', '#ffffff', 35, 75]
+        ]
+      };
+
+      // Real 2026/27 squads & key players: [name, pos, age, ovr]
+      const REAL_STARS = {
+        // --- SÜPER LİG ---
+        galatasaray: [
+          ['Uğurcan Çakır','KL',30,84],['Günay Güvenç','KL',35,76],
+          ['Davinson Sánchez','DF',30,84],['Wilfried Singo','DF',26,83],['Abdülkerim Bardakcı','DF',32,81],['El Chadaille Bitshiabu','DF',21,78],['Ismail Jakobs','DF',27,78],['Eren Elmalı','DF',26,77],['Kaan Ayhan','DF',32,77],
+          ['Lucas Torreira','OS',30,84],['İlkay Gündoğan','OS',36,83],['Gabriel Sara','OS',27,82],['Leroy Sané','OS',30,84],['Aleksey Batrakov','OS',21,81],['Mario Lemina','OS',33,79],['Yunus Akgün','OS',26,80],['Roland Sallai','OS',29,79],
+          ['Victor Osimhen','FV',27,88],['Rafael Leão','FV',27,86],['Barış Alper Yılmaz','FV',26,82],['Deniz Gül','FV',22,77]
+        ],
+        fenerbahce: [
+          ['Ederson','KL',33,85],['Mert Günok','KL',37,79],['Tarık Çetin','KL',29,73],
+          ['Milan Škriniar','DF',31,84],['Nathan Aké','DF',31,83],['Nélson Semedo','DF',33,80],['Jayden Oosterwolde','DF',25,80],['Archie Brown','DF',24,78],['Mert Müldür','DF',27,77],['Levent Mercan','DF',26,75],
+          ['N\'Golo Kanté','OS',35,84],['Mattéo Guendouzi','OS',27,83],['Marco Asensio','OS',30,83],['İsmail Yüksek','OS',27,80],['İrfan Can Kahveci','OS',31,80],['Oğuz Aydın','OS',26,78],['Mert Hakan Yandaş','OS',32,75],
+          ['Romelu Lukaku','FV',33,84],['Mason Greenwood','FV',25,84],['Kerem Aktürkoğlu','FV',28,82],['Vedat Muriqi','FV',32,80]
+        ],
+        besiktas: [
+          ['Alexander Nübel','KL',30,82],['Doğan Alemdar','KL',24,76],
+          ['Emmanuel Agbadou','DF',29,80],['Tiago Djaló','DF',26,79],['Michael Murillo','DF',30,78],['Emirhan Topçu','DF',26,78],['Rıdvan Yılmaz','DF',25,77],['Kassoum Ouattara','DF',22,77],['Ümit Akdağ','DF',23,75],
+          ['Orkun Kökçü','OS',25,83],['Wilfred Ndidi','OS',30,80],['Fabio Miretti','OS',23,79],['Salih Özcan','OS',28,78],['Václav Černý','OS',29,78],['Milot Rashica','OS',30,77],['Kartal Kayra Yılmaz','OS',26,74],
+          ['Dušan Vlahović','FV',26,84],['Leandro Trossard','FV',32,82],['Ernest Poku','FV',22,78],['Oh Hyeon-gyu','FV',25,78],['Semih Kılıçsoy','FV',21,79]
+        ],
+        trabzonspor: [
+          ['Muhammet Taha Tepe','KL',25,74],['Onuralp Çevikkan','KL',20,72],
+          ['Stefan Savić','DF',35,78],['Arseniy Batagov','DF',24,76],['Pedro Malheiro','DF',25,76],['Mustafa Eskihellaç','DF',29,74],['Serdar Saatçı','DF',23,75],
+          ['Okay Yokuşlu','OS',32,77],['Batista Mendy','OS',26,78],['Ozan Tufan','OS',31,76],['Edin Višća','OS',36,77],['Muhammed Cham','OS',26,77],['Anthony Nwakaeme','OS',37,75],
+          ['Simon Banza','FV',30,79],['Denis Drăguș','FV',27,76],['Danylo Sikan','FV',25,76],['Cihan Çanak','FV',21,74]
+        ],
+        basaksehir: [
+          ['Muhammed Şengezer','KL',29,76],['Deniz Dilmen','KL',21,71],
+          ['Léo Duarte','DF',30,76],['Jerome Opoku','DF',28,76],['Lucas Lima','DF',35,73],['Ömer Ali Şahiner','DF',34,73],
+          ['Berat Özdemir','OS',28,75],['Miguel Crespo','OS',30,76],['Olivier Kemen','OS',30,75],['Deniz Türüç','OS',33,76],['Berkay Özcan','OS',28,74],
+          ['Krzysztof Piątek','FV',31,78],['Philippe Keny','FV',27,74],['João Figueiredo','FV',30,75]
+        ],
+        goztepe: [
+          ['Mateusz Lis','KL',29,75],['Heliton','DF',31,74],['Koray Günter','DF',32,74],['Malcom Bokele','DF',26,74],
+          ['Anthony Dennis','OS',22,74],['David Tijanić','OS',29,75],['Isaac Solet','OS',25,74],
+          ['Romulo','FV',24,78],['Juan','FV',24,75],['Kubilay Kanatsızkuş','FV',29,72]
+        ],
+        samsunspor: [
+          ['Okan Kocuk','KL',31,75],['Rick van Drongelen','DF',28,75],['Lubomir Satka','DF',31,75],['Zeki Yavru','DF',35,73],
+          ['Olivier Ntcham','OS',30,76],['Carlo Holse','OS',27,76],['Emre Kılınç','OS',32,75],['Youssef Aït Bennasser','OS',30,74],
+          ['Marius Mouandilmadji','FV',28,75],['Landry Dimata','FV',29,74]
+        ],
+
+        // --- SERIE A ---
+        inter: [
+          ['Josep Martínez','KL',28,82],['Ivan Provedel','KL',32,81],
+          ['Alessandro Bastoni','DF',27,88],['Federico Dimarco','DF',29,86],['Manuel Akanji','DF',31,84],['Yann Bisseck','DF',26,83],['John Stones','DF',32,83],['Benjamin Pavard','DF',30,83],['Carlos Augusto','DF',27,81],['Djed Spence','DF',26,80],
+          ['Nicolò Barella','OS',29,88],['Hakan Çalhanoğlu','OS',32,86],['Curtis Jones','OS',25,83],['Petar Sučić','OS',23,82],['Piotr Zieliński','OS',32,82],['Andy Diouf','OS',23,80],['Henrikh Mkhitaryan','OS',37,79],
+          ['Lautaro Martínez','FV',29,90],['Marcus Thuram','FV',29,86],['Pio Esposito','FV',21,82],['Ange-Yoan Bonny','FV',23,80]
+        ],
+        milan: [
+          ['Mike Maignan','KL',31,87],['Pietro Terracciano','KL',36,76],
+          ['Fikayo Tomori','DF',29,83],['Strahinja Pavlović','DF',25,82],['Mario Gila','DF',26,82],['Pervis Estupiñán','DF',28,82],['Koni De Winter','DF',24,80],['Matteo Gabbia','DF',27,80],['Davide Bartesaghi','DF',21,76],
+          ['Christian Pulisic','OS',28,86],['Adrien Rabiot','OS',31,83],['Luka Modrić','OS',41,82],['Ardon Jashari','OS',24,81],['Ruben Loftus-Cheek','OS',30,80],['Yunus Musah','OS',24,79],['Alexis Saelemaekers','OS',27,79],['Diego Moreira','OS',22,80],
+          ['Gonçalo Ramos','FV',25,84],['Samuel Chukwueze','FV',27,80],['Alphadjo Cisse','FV',20,79],['Francesco Camarda','FV',18,77]
+        ],
+        juventus: [
+          ['Guglielmo Vicario','KL',30,84],['Kamil Grabara','KL',27,80],
+          ['Bremer','DF',29,86],['Andrea Cambiaso','DF',26,83],['Pierre Kalulu','DF',26,81],['Federico Gatti','DF',28,81],['Jhon Lucumí','DF',28,80],['Zeki Çelik','DF',29,79],['Lloyd Kelly','DF',28,78],
+          ['Teun Koopmeiners','OS',28,84],['Manuel Locatelli','OS',28,82],['Khéphren Thuram','OS',25,82],['Douglas Luiz','OS',28,81],['Weston McKennie','OS',28,80],['Pape Matar Sarr','OS',24,80],['Nico González','OS',28,81],
+          ['Kenan Yıldız','FV',21,85],['Randal Kolo Muani','FV',28,83],['Francisco Conceição','FV',24,82],['Nick Woltemade','FV',24,81],['Edon Zhegrova','FV',27,80]
+        ],
+        napoli: [
+          ['Alex Meret','KL',29,82],['Elia Caprile','KL',25,77],
+          ['Alessandro Buongiorno','DF',27,85],['Giovanni Di Lorenzo','DF',33,82],['Amir Rrahmani','DF',32,81],['Mathías Olivera','DF',29,80],['Leonardo Spinazzola','DF',33,78],
+          ['Scott McTominay','OS',30,84],['Stanislav Lobotka','OS',32,83],['André-Frank Zambo Anguissa','OS',31,82],['Billy Gilmour','OS',25,79],['Matteo Politano','OS',33,80],['David Neres','OS',29,81],
+          ['Giacomo Raspadori','FV',26,80],['Giovanni Simeone','FV',31,78],['Lorenzo Lucca','FV',26,80]
+        ],
+        roma: [
+          ['Mile Svilar','KL',27,83],['Mathew Ryan','KL',34,76],
+          ['Evan Ndicka','DF',27,82],['Gianluca Mancini','DF',30,81],['Angeliño','DF',29,80],['Mario Hermoso','DF',31,79],
+          ['Manu Koné','OS',25,82],['Lorenzo Pellegrini','OS',30,81],['Bryan Cristante','OS',31,79],['Niccolò Pisilli','OS',22,78],['Matías Soulé','OS',23,80],
+          ['Paulo Dybala','FV',33,84],['Artem Dovbyk','FV',29,82],['Stephan El Shaarawy','FV',34,78]
+        ],
+        atalanta: [
+          ['Marco Carnesecchi','KL',26,83],['Rui Patrício','KL',38,76],
+          ['Isak Hien','DF',27,82],['Giorgio Scalvini','DF',23,82],['Berat Djimsiti','DF',33,80],['Raoul Bellanova','DF',26,80],['Matteo Ruggeri','DF',24,79],
+          ['Éderson','OS',27,84],['Marten de Roon','OS',35,80],['Mario Pašalić','OS',31,80],['Lazar Samardžić','OS',24,80],
+          ['Ademola Lookman','FV',29,85],['Mateo Retegui','FV',27,83],['Charles De Ketelaere','FV',25,83],['Gianluca Scamacca','FV',27,81]
+        ],
+        lazio: [
+          ['Christos Mandas','KL',25,79],['Alessio Romagnoli','DF',31,80],['Nuno Tavares','DF',26,81],['Adam Marušić','DF',34,78],
+          ['Nicolò Rovella','OS',25,81],['Mattia Zaccagni','OS',31,82],['Fisayo Dele-Bashiru','OS',25,77],
+          ['Taty Castellanos','FV',28,81],['Boulaye Dia','FV',30,80],['Gustav Isaksen','FV',25,79]
+        ],
+        fiorentina: [
+          ['David de Gea','KL',36,83],['Pietro Comuzzo','DF',21,79],['Dodô','DF',28,80],['Robin Gosens','DF',32,80],['Luca Ranieri','DF',27,78],
+          ['Yacine Adli','OS',26,79],['Danilo Cataldi','OS',32,78],['Andrea Colpani','OS',27,79],['Franco Mastantuono','OS',19,80],
+          ['Moise Kean','FV',26,82],['Albert Guðmundsson','FV',29,81]
+        ],
+        bologna: [
+          ['Łukasz Skorupski','KL',35,80],['Sam Beukema','DF',28,80],['Juan Miranda','DF',26,78],['Stefan Posch','DF',29,78],
+          ['Lewis Ferguson','OS',27,81],['Remo Freuler','OS',34,79],['Riccardo Orsolini','OS',29,81],['Dan Ndoye','OS',26,80],
+          ['Santiago Castro','FV',22,80],['Thijs Dallinga','FV',26,78]
+        ],
+        como: [
+          ['Emil Audero','KL',29,77],['Alberto Dossena','DF',28,76],['Alberto Moreno','DF',34,75],
+          ['Nico Paz','OS',22,82],['Máximo Perrone','OS',23,78],['Sergi Roberto','OS',34,77],['Lucas Da Cunha','OS',25,76],
+          ['Patrick Cutrone','FV',28,77],['Andrea Belotti','FV',33,76],['Assane Diao','FV',21,78]
+        ],
+
+        // --- LA LIGA ---
+        realmadrid: [
+          ['Thibaut Courtois','KL',34,89],['Andriy Lunin','KL',27,82],
+          ['Trent Alexander-Arnold','DF',28,87],['Éder Militão','DF',28,86],['Ibrahima Konaté','DF',27,85],['Antonio Rüdiger','DF',33,85],['Marc Cucurella','DF',28,84],['Denzel Dumfries','DF',30,83],['Dean Huijsen','DF',21,82],['Raúl Asencio','DF',23,80],
+          ['Jude Bellingham','OS',23,91],['Federico Valverde','OS',28,89],['Bernardo Silva','OS',32,86],['Eduardo Camavinga','OS',24,85],['Aurélien Tchouaméni','OS',26,85],['Arda Güler','OS',21,85],['Brahim Díaz','OS',27,83],
+          ['Kylian Mbappé','FV',27,93],['Vinícius Júnior','FV',26,92],['Rodrygo','FV',25,87],['Endrick','FV',20,83]
+        ],
+        barcelona: [
+          ['Joan García','KL',25,84],['Dominik Livaković','KL',31,82],['Wojciech Szczęsny','KL',36,80],
+          ['Jules Koundé','DF',28,86],['Pau Cubarsí','DF',19,85],['Alejandro Balde','DF',23,84],['João Cancelo','DF',32,83],['Andreas Christensen','DF',30,82],['Eric García','DF',25,80],
+          ['Rodri','OS',30,90],['Pedri','OS',24,89],['Gavi','OS',22,86],['Dani Olmo','OS',28,86],['Frenkie de Jong','OS',29,86],['Fermín López','OS',23,83],['Marc Bernal','OS',19,79],
+          ['Lamine Yamal','FV',19,91],['Raphinha','FV',30,89],['Anthony Gordon','FV',25,84],['Gabriel Jesus','FV',29,82],['Karim Adeyemi','FV',24,82]
+        ],
+        atletico: [
+          ['Jan Oblak','KL',33,87],['Juan Musso','KL',32,79],
+          ['Robin Le Normand','DF',30,84],['José María Giménez','DF',31,83],['Nahuel Molina','DF',28,81],['Marcos Llorente','DF',31,82],['Javi Galán','DF',32,79],
+          ['Rodrigo De Paul','OS',32,84],['Conor Gallagher','OS',26,83],['Pablo Barrios','OS',23,82],['Koke','OS',34,81],['Samuel Lino','OS',27,81],['Álex Baena','OS',25,84],
+          ['Julián Álvarez','FV',26,88],['Antoine Griezmann','FV',35,85],['Alexander Sørloth','FV',31,83],['Giuliano Simeone','FV',24,80]
+        ],
+        bilbao: [
+          ['Unai Simón','KL',29,85],['Dani Vivian','DF',27,82],['Aitor Paredes','DF',26,80],['Yuri Berchiche','DF',36,78],
+          ['Oihan Sancet','OS',26,83],['Beñat Prados','OS',25,79],['Mikel Jauregizar','OS',23,78],
+          ['Nico Williams','FV',24,86],['Iñaki Williams','FV',32,82],['Gorka Guruzeta','FV',30,80]
+        ],
+        villarreal: [
+          ['Luiz Júnior','KL',25,78],['Logan Costa','DF',25,79],['Juan Foyth','DF',28,80],['Sergi Cardona','DF',27,78],
+          ['Dani Parejo','OS',37,80],['Santi Comesaña','OS',30,79],['Pape Gueye','OS',27,79],
+          ['Ayoze Pérez','FV',33,81],['Thierno Barry','FV',24,80],['Yeremy Pino','FV',24,80],['Gerard Moreno','FV',34,81]
+        ],
+        betis: [
+          ['Rui Silva','KL',32,79],['Marc Bartra','DF',35,78],['Diego Llorente','DF',33,79],['Fran García','DF',27,79],
+          ['Isco','OS',34,83],['Giovani Lo Celso','OS',30,82],['Johnny Cardoso','OS',25,81],['Dani Ceballos','OS',30,80],
+          ['Antony','FV',26,81],['Vitor Roque','FV',21,80],['Abde Ezzalzouli','FV',25,79]
+        ],
+        sociedad: [
+          ['Álex Remiro','KL',31,83],['Igor Zubeldia','DF',29,80],['Jon Aramburu','DF',24,78],['Héctor Fort','DF',20,78],
+          ['Brais Méndez','OS',29,81],['Luka Sučić','OS',24,80],['Sergio Gómez','OS',26,79],
+          ['Takefusa Kubo','FV',25,83],['Mikel Oyarzabal','FV',29,83],['Orri Óskarsson','FV',22,78]
+        ],
+
+        // --- PREMIER LİG ---
+        arsenal: [
+          ['David Raya','KL',31,86],['Neto','KL',37,77],
+          ['William Saliba','DF',25,89],['Gabriel Magalhães','DF',29,88],['Jurriën Timber','DF',25,85],['Riccardo Calafiori','DF',24,84],['Ezri Konsa','DF',29,83],['Ben White','DF',29,83],['Myles Lewis-Skelly','DF',20,81],
+          ['Martin Ødegaard','OS',28,89],['Declan Rice','OS',27,89],['Martín Zubimendi','OS',27,86],['Bruno Guimarães','OS',29,86],['Mikel Merino','OS',30,83],['Eberechi Eze','OS',28,84],['Ethan Nwaneri','OS',19,80],
+          ['Bukayo Saka','FV',25,90],['Viktor Gyökeres','FV',28,87],['Kai Havertz','FV',27,85],['Christos Tzolis','FV',24,81]
+        ],
+        mancity: [
+          ['Stefan Ortega','KL',34,82],['James Trafford','KL',24,80],
+          ['Rúben Dias','DF',29,88],['Joško Gvardiol','DF',24,87],['Abdukodir Khusanov','DF',22,82],['Rico Lewis','DF',22,81],['Vitor Reis','DF',20,79],['Rayan Aït-Nouri','DF',25,82],
+          ['Phil Foden','OS',26,89],['Tijjani Reijnders','OS',28,85],['Nico González','OS',24,82],['Mateo Kovačić','OS',32,83],['Matheus Nunes','OS',28,80],['Savinho','OS',22,83],['Jérémy Doku','OS',24,83],
+          ['Erling Haaland','FV',26,93],['Omar Marmoush','FV',27,86],['Oscar Bobb','FV',23,80]
+        ],
+        liverpool: [
+          ['Alisson Becker','KL',34,88],['Giorgi Mamardashvili','KL',26,84],
+          ['Virgil van Dijk','DF',35,88],['Jeremie Frimpong','DF',26,85],['Milos Kerkez','DF',23,83],['Joe Gomez','DF',29,81],['Conor Bradley','DF',23,80],['Jarell Quansah','DF',23,80],
+          ['Alexis Mac Allister','OS',28,87],['Ryan Gravenberch','OS',24,86],['Dominik Szoboszlai','OS',26,85],['Florian Wirtz','OS',23,90],['Harvey Elliott','OS',23,81],['Wataru Endo','OS',33,79],
+          ['Mohamed Salah','FV',34,89],['Alexander Isak','FV',27,88],['Cody Gakpo','FV',27,85],['Luis Díaz','FV',29,85]
+        ],
+        chelsea: [
+          ['Robert Sánchez','KL',29,80],['Filip Jörgensen','KL',24,79],
+          ['Levi Colwill','DF',23,83],['Reece James','DF',27,83],['Malo Gusto','DF',23,82],['Wesley Fofana','DF',26,82],['Tosin Adarabioyo','DF',29,79],
+          ['Cole Palmer','OS',24,89],['Moisés Caicedo','OS',25,86],['Enzo Fernández','OS',25,85],['Roméo Lavia','OS',22,81],['Estêvão','OS',19,82],['Pedro Neto','OS',26,82],
+          ['Nicolas Jackson','FV',25,83],['Noni Madueke','FV',24,81],['Liam Delap','FV',23,81]
+        ],
+        manutd: [
+          ['André Onana','KL',30,82],['Altay Bayındır','KL',28,77],
+          ['Matthijs de Ligt','DF',27,84],['Lisandro Martínez','DF',28,84],['Leny Yoro','DF',21,82],['Noussair Mazraoui','DF',29,82],['Diogo Dalot','DF',27,81],['Patrick Dorgu','DF',22,79],
+          ['Bruno Fernandes','OS',32,87],['Kobbie Mainoo','OS',21,82],['Manuel Ugarte','OS',25,82],['Amad Diallo','OS',24,82],['Mason Mount','OS',27,79],
+          ['Alejandro Garnacho','FV',22,82],['Rasmus Højlund','FV',23,81],['Joshua Zirkzee','FV',25,80]
+        ],
+        tottenham: [
+          ['Antonín Kinský','KL',23,79],['Cristian Romero','DF',28,85],['Micky van de Ven','DF',25,85],['Pedro Porro','DF',27,83],['Destiny Udogie','DF',24,82],
+          ['James Maddison','OS',30,84],['Dejan Kulusevski','OS',26,84],['Rodrigo Bentancur','OS',29,82],['Lucas Bergvall','OS',20,79],['Archie Gray','OS',20,79],
+          ['Dominic Solanke','FV',29,83],['Brennan Johnson','FV',25,81],['Mathys Tel','FV',21,81],['Son Heung-min','FV',34,84]
+        ],
+        newcastle: [
+          ['Nick Pope','KL',34,82],['Sven Botman','DF',26,83],['Lewis Hall','DF',22,81],['Tino Livramento','DF',24,81],['Dan Burn','DF',34,79],
+          ['Sandro Tonali','OS',26,85],['Joelinton','OS',30,82],['Lewis Miley','OS',20,78],
+          ['Harvey Barnes','FV',29,81],['Jacob Murphy','FV',31,79],['Callum Wilson','FV',34,78]
+        ],
+        astonvilla: [
+          ['Emiliano Martínez','KL',34,87],['Pau Torres','DF',29,83],['Ian Maatsen','DF',24,81],['Matty Cash','DF',29,80],
+          ['Youri Tielemans','OS',29,83],['Amadou Onana','OS',25,82],['Morgan Rogers','OS',24,83],['Boubacar Kamara','OS',27,82],['John McGinn','OS',32,81],
+          ['Ollie Watkins','FV',31,85],['Donyell Malen','FV',27,82]
+        ],
+
+        // --- BUNDESLIGA ---
+        bayern: [
+          ['Manuel Neuer','KL',40,83],['Jonas Urbig','KL',23,79],
+          ['Alphonso Davies','DF',26,86],['Dayot Upamecano','DF',28,85],['Kim Min-jae','DF',30,84],['Josip Stanišić','DF',26,81],['Hiroki Ito','DF',27,80],['Konrad Laimer','DF',29,82],
+          ['Jamal Musiala','OS',23,90],['Joshua Kimmich','OS',31,88],['Aleksandar Pavlović','OS',22,83],['João Palhinha','OS',31,83],['Leon Goretzka','OS',31,81],['Tom Bischof','OS',21,79],
+          ['Harry Kane','FV',33,91],['Michael Olise','FV',25,87],['Serge Gnabry','FV',31,82],['Kingsley Coman','FV',30,82]
+        ],
+        leverkusen: [
+          ['Lukáš Hrádecký','KL',37,81],['Matěj Kovář','KL',26,78],
+          ['Alejandro Grimaldo','DF',31,86],['Piero Hincapié','DF',24,84],['Edmond Tapsoba','DF',27,84],['Jonathan Tah','DF',30,85],['Nordi Mukiele','DF',29,80],
+          ['Granit Xhaka','OS',34,85],['Exequiel Palacios','OS',28,84],['Aleix García','OS',29,82],['Robert Andrich','OS',32,81],['Nathan Tella','OS',27,80],
+          ['Victor Boniface','FV',26,84],['Patrik Schick','FV',30,83],['Amine Adli','FV',26,81]
+        ],
+        dortmund: [
+          ['Gregor Kobel','KL',29,87],['Alexander Meyer','KL',35,76],
+          ['Nico Schlotterbeck','DF',27,85],['Waldemar Anton','DF',30,82],['Julian Ryerson','DF',29,81],['Ramy Bensebaini','DF',31,80],['Yan Couto','DF',24,80],
+          ['Felix Nmecha','OS',26,82],['Julian Brandt','OS',30,83],['Marcel Sabitzer','OS',32,81],['Pascal Groß','OS',35,80],['Emre Can','OS',32,80],
+          ['Serhou Guirassy','FV',30,86],['Maximilian Beier','FV',24,81],['Jamie Gittens','FV',22,83]
+        ],
+        leipzig: [
+          ['Péter Gulácsi','KL',36,81],['Maarten Vandevoordt','KL',24,79],
+          ['Castello Lukeba','DF',24,83],['Willi Orbán','DF',34,82],['David Raum','DF',28,82],['Lutsharel Geertruida','DF',26,81],
+          ['Xavi Simons','OS',23,86],['Arthur Vermeeren','OS',21,80],['Amadou Haidara','OS',28,80],['Christoph Baumgartner','OS',27,80],['Antonio Nusa','OS',21,80],
+          ['Loïs Openda','FV',26,85],['Benjamin Šeško','FV',23,84]
+        ],
+        frankfurt: [
+          ['Kevin Trapp','KL',36,80],['Robin Koch','DF',30,81],['Arthur Theate','DF',26,81],['Nathaniel Brown','DF',23,79],
+          ['Hugo Larsson','OS',22,82],['Ellyes Skhiri','OS',31,80],['Mario Götze','OS',34,79],['Can Uzun','OS',21,80],
+          ['Hugo Ekitike','FV',24,84],['Elye Wahi','FV',23,80]
+        ],
+        stuttgart: [
+          ['Fabian Bredlow','KL',31,76],['Jeff Chabot','DF',28,80],['Maximilian Mittelstädt','DF',29,82],['Josha Vagnoman','DF',26,79],
+          ['Angelo Stiller','OS',25,84],['Enzo Millot','OS',24,82],['Atakan Karazor','OS',30,80],['Jamie Leweling','OS',25,80],
+          ['Deniz Undav','FV',30,83],['Ermedin Demirović','FV',28,81]
+        ],
+
+        // --- LIGUE 1 ---
+        psg: [
+          ['Gianluigi Donnarumma','KL',27,88],['Matvey Safonov','KL',27,80],
+          ['Achraf Hakimi','DF',28,88],['Marquinhos','DF',32,87],['Nuno Mendes','DF',24,86],['Willian Pacho','DF',25,84],['Lucas Beraldo','DF',23,81],['Lucas Hernández','DF',30,82],
+          ['Vitinha','OS',26,88],['João Neves','OS',22,86],['Warren Zaïre-Emery','OS',20,84],['Fabián Ruiz','OS',30,84],['Lee Kang-in','OS',25,82],['Désiré Doué','OS',21,84],
+          ['Ousmane Dembélé','FV',29,89],['Khvicha Kvaratskhelia','FV',25,88],['Bradley Barcola','FV',24,86]
+        ],
+        marsilya: [
+          ['Gerónimo Rulli','KL',34,82],['Leonardo Balerdi','DF',27,82],['Quentin Merlin','DF',24,79],['Derek Cornelius','DF',29,78],
+          ['Pierre-Emile Højbjerg','OS',31,83],['Ismaël Bennacer','OS',29,82],['Valentin Rongier','OS',32,80],['Amine Harit','OS',29,80],
+          ['Amine Gouiri','FV',26,82],['Jonathan Rowe','FV',23,79],['Neal Maupay','FV',30,78]
+        ],
+        monaco: [
+          ['Philipp Köhn','KL',28,79],['Vanderson','DF',25,81],['Wilfried Singo','DF',26,81],['Thilo Kehrer','DF',30,80],['Caio Henrique','DF',29,80],
+          ['Denis Zakaria','OS',30,83],['Maghnes Akliouche','OS',24,83],['Eliesse Ben Seghir','OS',21,82],['Aleksandr Golovin','OS',30,82],['Lamine Camara','OS',22,80],
+          ['Mika Biereth','FV',23,82],['Folarin Balogun','FV',25,81],['Breel Embolo','FV',29,80]
+        ],
+        lyon: [
+          ['Lucas Perri','KL',29,82],['Moussa Niakhaté','DF',30,80],['Nicolás Tagliafico','DF',34,80],['Ainsley Maitland-Niles','DF',29,79],
+          ['Rayan Cherki','OS',23,84],['Corentin Tolisso','OS',32,81],['Tanner Tessmann','OS',25,78],['Thiago Almada','OS',25,82],
+          ['Georges Mikautadze','FV',26,82],['Malick Fofana','FV',21,81],['Alexandre Lacazette','FV',35,81]
+        ],
+        lille: [
+          ['Lucas Chevalier','KL',25,84],['Bafodé Diakité','DF',25,81],['Alexsandro','DF',27,81],['Gabriel Gudmundsson','DF',27,79],
+          ['Benjamin André','OS',36,81],['Ayyoub Bouaddi','OS',19,80],['Nabil Bentaleb','OS',32,79],['Hákon Haraldsson','OS',23,80],
+          ['Matias Fernandez-Pardo','FV',21,78],['Osame Sahraoui','FV',25,79]
+        ]
+      };
+
+      const NAME_POOLS = {
+        serie_a: {
+          first: ['Marco','Luca','Matteo','Lorenzo','Andrea','Federico','Davide','Alessandro','Simone','Giacomo','Nicolò','Riccardo','Filippo','Tommaso','Pietro','Gabriele','Edoardo','Stefano','Samuele','Francesco','Daniele','Emanuele','Mattia','Cristian','Diego','Ivan','Milos','Luka','Tomas'],
+          last: ['Esposito','Romano','Colombo','Ricci','Marino','Greco','Gallo','Moretti','Barbieri','Fontana','Santoro','Rinaldi','Lombardi','Ferrara','Pellegrino','De Santis','Costantino','Mancuso','Bellini','Cattaneo','Sartori','Vitale','Piras','Fabbri','Sorrentino','Bianchi','Conti','Marchetti','Valenti']
+        },
+        super_lig: {
+          first: ['Emre','Kerem','Yunus','Oğuz','Mert','Kaan','Arda','Burak','Can','Eren','Umut','Berkay','Taylan','İsmail','Halil','Deniz','Yusuf','Okan','Furkan','Serkan','Batuhan','Doğukan','Alperen','Hakan','Selim','Atakan','Gökhan','Taha','Moussa','Samuel','Lukas','Marko'],
+          last: ['Yılmaz','Kaya','Demir','Şahin','Çelik','Yıldız','Aydın','Öztürk','Arslan','Doğan','Kılıç','Aslan','Çetin','Kara','Koç','Kurt','Özkan','Acar','Polat','Yalçın','Bozkurt','Güneş','Karahan','Sarı','Taş','Aksoy','Korkmaz','Erdoğan','Diallo','Kone','Novak','Petrović']
+        },
+        premier_league: {
+          first: ['Jack','Harry','Oliver','James','Liam','Noah','Ethan','Mason','Callum','Ben','Luke','Sam','Charlie','Alfie','Daniel','Ryan','George','Harvey','Kieran','Morgan','Connor','Reece','Tyrone','Nathan','Dominic','Marcus','Jordan','Owen','Matheus','Pedro'],
+          last: ['Taylor','Wilson','Davies','Evans','Roberts','Walker','Wright','Robinson','Thompson','Hughes','Edwards','Green','Hall','Wood','Clarke','Harrison','Mitchell','Carter','Phillips','Turner','Parker','Collins','Morris','Murphy','Ward','Brooks','Bennett','Fletcher','Silva','Mendes']
+        },
+        la_liga: {
+          first: ['Carlos','Javier','Pablo','Alejandro','Diego','Sergio','Adrián','Hugo','Álvaro','David','Daniel','Mario','Iker','Raúl','Rubén','Miguel','Jorge','Unai','Óscar','Marcos','Iván','Aitor','Borja','Gonzalo','Yeray','Mikel','Kike','Manu','Rodrigo','Lucas'],
+          last: ['García','Martínez','López','Sánchez','González','Pérez','Rodríguez','Fernández','Gómez','Díaz','Ruiz','Hernández','Jiménez','Moreno','Muñoz','Álvarez','Romero','Navarro','Torres','Domínguez','Vázquez','Ramos','Gil','Serrano','Blanco','Molina','Morales','Ortega','Delgado','Castro']
+        },
+        bundesliga: {
+          first: ['Lukas','Leon','Jonas','Felix','Julian','Maximilian','Tim','Niklas','Jan','Paul','Moritz','Florian','Tobias','Philipp','Fabian','Kevin','Dennis','Robin','Timo','Nico','Marvin','Lennart','Bastian','Marcel','Dominik','Patrick','Lasse','Mika','Stefan','Luka'],
+          last: ['Müller','Schmidt','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Schulz','Hoffmann','Schäfer','Koch','Bauer','Richter','Klein','Wolf','Schröder','Neumann','Schwarz','Zimmermann','Braun','Krüger','Hofmann','Hartmann','Lange','Schmitt','Werner','Krause','Meier','Lehmann']
+        },
+        ligue_1: {
+          first: ['Lucas','Théo','Hugo','Nathan','Enzo','Maxime','Antoine','Clément','Romain','Julien','Alexandre','Mathis','Louis','Raphaël','Baptiste','Quentin','Yanis','Léo','Nolan','Sacha','Malo','Kylian','Moussa','Ibrahima','Ismaël','Sofiane','Amine','Rayan','Youssef','Cheikh'],
+          last: ['Martin','Bernard','Thomas','Petit','Robert','Richard','Durand','Dubois','Moreau','Laurent','Simon','Michel','Lefebvre','Leroy','Roux','David','Bertrand','Morel','Fournier','Girard','Bonnet','Dupont','Lambert','Fontaine','Rousseau','Vincent','Mercier','Blanc','Diop','Traoré']
+        }
+      };
+
+      const FORMATIONS = {
+        '4-4-2': { KL: 1, DF: 4, OS: 4, FV: 2 },
+        '4-3-3': { KL: 1, DF: 4, OS: 3, FV: 3 },
+        '4-2-3-1': { KL: 1, DF: 4, OS: 5, FV: 1 },
+        '3-5-2': { KL: 1, DF: 3, OS: 5, FV: 2 },
+        '5-3-2': { KL: 1, DF: 5, OS: 3, FV: 2 }
+      };
+
+      const MENTALITIES = [
+        { id: 'def', label: 'Defansif', att: -4, def: +5, stam: 0.85 },
+        { id: 'bal', label: 'Dengeli', att: 0, def: 0, stam: 1.0 },
+        { id: 'att', label: 'Hücum', att: +5, def: -4, stam: 1.15 },
+        { id: 'prs', label: 'Baskılı', att: +7, def: -2, stam: 1.35 }
+      ];
+
+      const TRAININGS = [
+        { id: 'fitness', name: 'Kondisyon', desc: 'Maç sonrası enerji toparlanmasını artırır.' },
+        { id: 'attack', name: 'Hücum Organizasyonu', desc: 'Forvet ve orta sahaların gelişimini hızlandırır.' },
+        { id: 'defense', name: 'Savunma Disiplini', desc: 'Defans ve kalecilerin gelişimini hızlandırır.' },
+        { id: 'morale', name: 'Takım Ruhu', desc: 'Her hafta Takım Ruhu (+4) ve form kazandırır.' },
+        { id: 'rest', name: 'Dinlenme', desc: 'Tüm kadroya ekstra +15 kondisyon yeniler.' }
+      ];
+
+      const SPONSORS = [
+        { id: 'local', name: 'Anadolu / Yerel Medya', weekly: 120000, minPop: 0 },
+        { id: 'air', name: 'EuroSky Havayolları', weekly: 280000, minPop: 55 },
+        { id: 'tech', name: 'NovaTech Global', weekly: 480000, minPop: 72 },
+        { id: 'titan', name: 'Titan Finance World', weekly: 750000, minPop: 85 }
+      ];
+
+      /* ------------------------------------------------------------------------
+         2. UTILITY HELPERS & DETERMINISTIC RNG
+         ------------------------------------------------------------------------ */
+      let uidCounter = 1;
+      function nextId(prefix) { return prefix + '_' + (uidCounter++); }
+
+      function seededRand(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return function () {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+      function fmtMoney(val) {
+        const sign = val < 0 ? '-' : '';
+        const abs = Math.abs(Math.round(val));
+        if (abs >= 1000000) return sign + '€' + (abs / 1000000).toFixed(2) + 'M';
+        if (abs >= 1000) return sign + '€' + Math.round(abs / 1000) + 'B';
+        return sign + '€' + abs;
+      }
+
+      function calcPlayerValue(ovr, age) {
+        const base = Math.pow(Math.max(1, ovr - 52), 2.55) * 4200;
+        const ageFactor = age <= 23 ? 1.35 : age <= 28 ? 1.15 : age <= 32 ? 0.8 : 0.45;
+        return Math.round((base * ageFactor) / 50000) * 50000;
+      }
+
+      function calcPlayerWage(ovr) {
+        return Math.max(4000, Math.round((Math.pow(Math.max(1, ovr - 54), 2.2) * 85) / 1000) * 1000);
+      }
+
+      function crestSVG(c1, c2, size = 34) {
+        return `<span class="crest" style="width:${size}px;height:${size}px;">
+          <svg viewBox="0 0 36 40" width="${size}" height="${size}">
+            <path d="M18 2 L33 7 V20 C33 29 26 35 18 38 C10 35 3 29 3 20 V7 Z" fill="${c1}" stroke="#ffffff" stroke-width="2"/>
+            <path d="M18 2 L33 7 V20 C33 29 26 35 18 38 Z" fill="${c2}" opacity="0.45"/>
+            <circle cx="18" cy="18" r="6" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.85"/>
+          </svg>
+        </span>`;
+      }
+
+      function stadiumSVG(level) {
+        const tiers = Math.min(5, Math.max(1, level));
+        const roofColor = tiers >= 4 ? '#38bdf8' : tiers >= 2 ? '#94a3b8' : '#64748b';
+        return `<svg viewBox="0 0 220 90" width="100%" height="78" style="display:block;max-width:240px;margin:0 auto;">
+          <rect x="4" y="54" width="212" height="32" rx="8" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+          <ellipse cx="110" cy="70" rx="22" ry="9" fill="none" stroke="#bbf7d0" stroke-width="1.2"/>
+          <line x1="110" y1="54" x2="110" y2="86" stroke="#bbf7d0" stroke-width="1.2"/>
+          <path d="M12 54 L28 ${44 - tiers*4} L192 ${44 - tiers*4} L208 54 Z" fill="#334155" stroke="${roofColor}" stroke-width="2"/>
+          ${tiers >= 2 ? `<path d="M24 ${44 - tiers*4} L36 ${34 - tiers*3} L184 ${34 - tiers*3} L196 ${44 - tiers*4} Z" fill="#475569" stroke="${roofColor}" stroke-width="1.5"/>` : ''}
+          ${tiers >= 3 ? `<line x1="22" y1="54" x2="22" y2="10" stroke="#e2e8f0" stroke-width="2.5"/><circle cx="22" cy="10" r="4" fill="#fef08a"/><line x1="198" y1="54" x2="198" y2="10" stroke="#e2e8f0" stroke-width="2.5"/><circle cx="198" cy="10" r="4" fill="#fef08a"/>` : ''}
+          ${tiers >= 5 ? `<path d="M30 16 Q110 2 190 16" fill="none" stroke="#fbbf24" stroke-width="3"/>` : ''}
+        </svg>`;
+      }
+
+      /* ------------------------------------------------------------------------
+         3. GLOBAL GAME STATE
+         ------------------------------------------------------------------------ */
+      let G = null; // Active career state
+      let UI = {
+        screen: 'intro', // intro | new_career | hub | squad | league | europe | transfer | stadium | finance | stats | save | match
+        theme: localStorage.getItem('ac26_theme') || 'modern',
+        selectedLeagueView: null,
+        selectedPlayerIdx: null,
+        transferTab: 'buy',
+        transferFilter: { league: 'all', pos: 'all', maxPrice: 200, minOvr: 60, q: '' },
+        statsTab: 'fixtures',
+        europeTab: 'ucl',
+        match: null
+      };
+
+      if (UI.theme === 'retro') document.body.classList.add('theme-retro');
+
+      function showToast(msg) {
+        const root = document.getElementById('toast-root');
+        root.innerHTML = `<div class="toast">${msg}</div>`;
+        clearTimeout(UI._toastTimer);
+        UI._toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2600);
+      }
+
+      function showModal(title, bodyHtml, buttons = []) {
+        const root = document.getElementById('modal-root');
+        const btnHtml = buttons.map((b, i) =>
+          `<button class="btn ${b.cls || ''}" data-mbtn="${i}" style="flex:1;">${b.text}</button>`
+        ).join('');
+        root.innerHTML = `
+          <div class="modal-backdrop" id="modal-bg">
+            <div class="modal-box">
+              <div class="card-title" style="margin-bottom:10px;font-size:15px;color:var(--text-main);">
+                <span>${title}</span>
+              </div>
+              <div style="font-size:13.5px;margin-bottom:14px;">${bodyHtml}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">${btnHtml}</div>
+            </div>
+          </div>
+        `;
+        buttons.forEach((b, i) => {
+          const el = root.querySelector(`[data-mbtn="${i}"]`);
+          if (el) el.addEventListener('click', () => {
+            if (b.close !== false) root.innerHTML = '';
+            if (b.onClick) b.onClick();
+          });
+        });
+      }
+
+      function closeModal() {
+        document.getElementById('modal-root').innerHTML = '';
+      }
+
+      /* ------------------------------------------------------------------------
+         4. WORLD GENERATION (SQUADS, FIXTURES, EUROPEAN CUPS)
+         ------------------------------------------------------------------------ */
+      function generateSquad(clubId, leagueId, tier, seedNum) {
+        const rng = seededRand(seedNum);
+        const pool = NAME_POOLS[leagueId];
+        const players = [];
+        const usedNames = new Set();
+        const targetCounts = { KL: 2, DF: 6, OS: 6, FV: 4 };
+        const counts = { KL: 0, DF: 0, OS: 0, FV: 0 };
+
+        // 1. Add all defined real 2026/27 players first
+        const stars = REAL_STARS[clubId] || [];
+        stars.forEach(([name, pos, age, ovr]) => {
+          counts[pos]++;
+          usedNames.add(name);
+          players.push({
+            id: nextId('p'),
+            name, pos, age, ovr,
+            pot: Math.min(96, ovr + (age < 24 ? Math.floor(rng() * 6) + 2 : 1)),
+            stamina: 96,
+            form: 75,
+            wage: calcPlayerWage(ovr),
+            value: calcPlayerValue(ovr, age),
+            goals: 0, assists: 0, injury: 0, susp: 0, yellows: 0
+          });
+        });
+
+        // 2. Fill remaining backup/youth slots without duplicate names
+        ['KL', 'DF', 'OS', 'FV'].forEach(pos => {
+          while (counts[pos] < targetCounts[pos]) {
+            counts[pos]++;
+            const isStarter = counts[pos] <= (pos === 'KL' ? 1 : pos === 'FV' ? 2 : 4);
+            let fullName = '';
+            let guard = 0;
+            do {
+              const fn = pool.first[Math.floor(rng() * pool.first.length)];
+              const ln = pool.last[Math.floor(rng() * pool.last.length)];
+              fullName = fn + ' ' + ln;
+              guard++;
+            } while (usedNames.has(fullName) && guard < 20);
+            usedNames.add(fullName);
+
+            const age = 18 + Math.floor(rng() * 15);
+            const variance = Math.floor(rng() * 7) - 3;
+            const ovr = clamp(tier + (isStarter ? 0 : -5) + variance, 58, 92);
+            players.push({
+              id: nextId('p'),
+              name: fullName,
+              pos, age, ovr,
+              pot: clamp(ovr + (age < 23 ? Math.floor(rng() * 8) + 2 : 0), ovr, 95),
+              stamina: 94 + Math.floor(rng() * 6),
+              form: 70 + Math.floor(rng() * 12),
+              wage: calcPlayerWage(ovr),
+              value: calcPlayerValue(ovr, age),
+              goals: 0, assists: 0, injury: 0, susp: 0, yellows: 0
+            });
+          }
+        });
+
+        return sortSquadBestXI(players, '4-4-2');
+      }
+
+      function sortSquadBestXI(players, formationKey) {
+        const req = FORMATIONS[formationKey] || FORMATIONS['4-4-2'];
+        const avail = players.filter(p => p.injury === 0 && p.susp === 0);
+        const unavail = players.filter(p => p.injury > 0 || p.susp > 0);
+
+        const xi = [];
+        const used = new Set();
+
+        ['KL', 'DF', 'OS', 'FV'].forEach(pos => {
+          const candidates = avail
+            .filter(p => p.pos === pos && !used.has(p.id))
+            .sort((a, b) => (b.ovr * (0.6 + b.stamina / 250)) - (a.ovr * (0.6 + a.stamina / 250)));
+          for (let i = 0; i < req[pos]; i++) {
+            if (candidates[i]) {
+              xi.push(candidates[i]);
+              used.add(candidates[i].id);
+            }
+          }
+        });
+
+        // Fill any missing spots from remaining available players
+        const remAvail = avail.filter(p => !used.has(p.id)).sort((a, b) => b.ovr - a.ovr);
+        while (xi.length < 11 && remAvail.length > 0) {
+          const p = remAvail.shift();
+          xi.push(p);
+          used.add(p.id);
+        }
+
+        const bench = [...remAvail, ...unavail];
+        return [...xi, ...bench];
+      }
+
+      function generateRoundRobin(teamIds) {
+        const list = [...teamIds];
+        const n = list.length;
+        const half = n / 2;
+        const firstHalf = [];
+        for (let round = 0; round < n - 1; round++) {
+          const matches = [];
+          for (let i = 0; i < half; i++) {
+            const t1 = list[i];
+            const t2 = list[n - 1 - i];
+            if (round % 2 === 0) matches.push({ h: t1, a: t2, hg: null, ag: null });
+            else matches.push({ h: t2, a: t1, hg: null, ag: null });
+          }
+          firstHalf.push(matches);
+          // Rotate keeping index 0 fixed
+          const last = list.pop();
+          list.splice(1, 0, last);
+        }
+        const secondHalf = firstHalf.map(r => r.map(m => ({ h: m.a, a: m.h, hg: null, ag: null })));
+        return [...firstHalf, ...secondHalf];
+      }
+
+      function createEuropeanCups(clubs, leagues) {
+        // Select top clubs across all 6 leagues for UCL (8), UEL (8), UECL (8)
+        const byLeague = {};
+        LEAGUES_META.forEach(l => {
+          byLeague[l.id] = Object.values(clubs)
+            .filter(c => c.leagueId === l.id)
+            .sort((a, b) => b.tier - a.tier);
+        });
+
+        const uclTeams = [
+          byLeague.premier_league[0].id, byLeague.la_liga[0].id,
+          byLeague.serie_a[0].id, byLeague.bundesliga[0].id,
+          byLeague.ligue_1[0].id, byLeague.super_lig[0].id,
+          byLeague.premier_league[1].id, byLeague.la_liga[1].id
+        ];
+        const uelTeams = [
+          byLeague.serie_a[1].id, byLeague.bundesliga[1].id,
+          byLeague.super_lig[1].id, byLeague.ligue_1[1].id,
+          byLeague.premier_league[2].id, byLeague.la_liga[2].id,
+          byLeague.serie_a[2].id, byLeague.bundesliga[2].id
+        ];
+        const ueclTeams = [
+          byLeague.super_lig[2].id, byLeague.serie_a[3].id,
+          byLeague.premier_league[3].id, byLeague.la_liga[3].id,
+          byLeague.bundesliga[3].id, byLeague.ligue_1[2].id,
+          byLeague.super_lig[3].id, byLeague.serie_a[4].id
+        ];
+
+        const makeCup = (id, name, teams, prize) => ({
+          id, name, prize,
+          rounds: [
+            { name: 'Çeyrek Final', week: 10, matches: [
+              { h: teams[0], a: teams[7], hg: null, ag: null },
+              { h: teams[1], a: teams[6], hg: null, ag: null },
+              { h: teams[2], a: teams[5], hg: null, ag: null },
+              { h: teams[3], a: teams[4], hg: null, ag: null }
+            ]},
+            { name: 'Yarı Final', week: 18, matches: [] },
+            { name: 'Final', week: 26, matches: [] }
+          ],
+          winner: null
+        });
+
+        return {
+          ucl: makeCup('ucl', 'UEFA Şampiyonlar Ligi', uclTeams, 25000000),
+          uel: makeCup('uel', 'UEFA Avrupa Ligi', uelTeams, 12000000),
+          uecl: makeCup('uecl', 'UEFA Konferans Ligi', ueclTeams, 6000000)
+        };
+      }
+
+      function startNewCareer(managerName, clubId) {
+        uidCounter = 1;
+        const clubs = {};
+        const leagues = {};
+        let seed = 202627;
+
+        LEAGUES_META.forEach(lm => {
+          const teamIds = [];
+          CLUBS_RAW[lm.id].forEach(([id, name, stadium, cap, c1, c2, budgetM, tier]) => {
+            teamIds.push(id);
+            clubs[id] = {
+              id, name, leagueId: lm.id, stadium, capacity: cap,
+              c1, c2, budget: budgetM * 1000000, tier,
+              formation: '4-4-2', mentality: 'bal',
+              squad: generateSquad(id, lm.id, tier, seed += 97),
+              stats: { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }
+            };
+          });
+          leagues[lm.id] = {
+            id: lm.id,
+            fixtures: generateRoundRobin(teamIds)
+          };
+        });
+
+        const myClub = clubs[clubId];
+        G = {
+          version: 1,
+          managerName: managerName.trim() || 'Teknik Direktör',
+          myClubId: clubId,
+          season: 2026,
+          week: 1,
+          spirit: 76,
+          popularity: 70,
+          ticketPrice: 38,
+          training: 'fitness',
+          sponsorId: 'local',
+          facilities: { stadium: 1, training: 1, academy: 1, medical: 1 },
+          finances: { tickets: 0, tv: 0, euro: 0, wages: 0, transfers: 0 },
+          inbox: null,
+          clubs,
+          leagues,
+          europe: createEuropeanCups(clubs, leagues)
+        };
+
+        UI.selectedLeagueView = myClub.leagueId;
+        UI.screen = 'hub';
+        document.body.classList.remove('on-intro');
+        autoSave();
+        render();
+        showToast(`${myClub.name} ile 2026/27 kariyerin başladı!`);
+      }
+
+      /* ------------------------------------------------------------------------
+         5. SAVE / LOAD SYSTEM (3 SLOTS + AUTOSAVE + JSON BACKUP)
+         ------------------------------------------------------------------------ */
+      function saveToSlot(slotKey) {
+        if (!G) return false;
+        try {
+          const club = G.clubs[G.myClubId];
+          const meta = {
+            clubName: club.name,
+            c1: club.c1, c2: club.c2,
+            season: `${G.season}/${String(G.season + 1).slice(-2)}`,
+            week: G.week,
+            budget: club.budget,
+            savedAt: new Date().toLocaleString('tr-TR')
+          };
+          localStorage.setItem('ac26_meta_' + slotKey, JSON.stringify(meta));
+          localStorage.setItem('ac26_data_' + slotKey, JSON.stringify(G));
+          return true;
+        } catch (e) {
+          showToast('Kayıt hatası: Tarayıcı hafızası dolu olabilir.');
+          return false;
+        }
+      }
+
+      function autoSave() { saveToSlot('auto'); }
+
+      function loadFromSlot(slotKey) {
+        try {
+          const raw = localStorage.getItem('ac26_data_' + slotKey);
+          if (!raw) return false;
+          G = JSON.parse(raw);
+          UI.selectedLeagueView = G.clubs[G.myClubId].leagueId;
+          UI.screen = 'hub';
+          document.body.classList.remove('on-intro');
+          render();
+          showToast('Kariyer başarıyla yüklendi!');
+          return true;
+        } catch (e) {
+          showToast('Kayıt dosyası okunamadı.');
+          return false;
+        }
+      }
+
+      function getSlotMeta(slotKey) {
+        try {
+          const raw = localStorage.getItem('ac26_meta_' + slotKey);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      /* ------------------------------------------------------------------------
+         6. CORE FOOTBALL SIMULATION & RATINGS
+         ------------------------------------------------------------------------ */
+      function getTeamPower(club, isMyClub = false) {
+        const xi = club.squad.slice(0, 11);
+        const req = FORMATIONS[club.formation] || FORMATIONS['4-4-2'];
+        const counts = { KL: 0, DF: 0, OS: 0, FV: 0 };
+        let total = 0;
+
+        xi.forEach(p => {
+          counts[p.pos]++;
+          const stamFactor = 0.72 + (p.stamina / 100) * 0.28;
+          const fitPenalty = counts[p.pos] > req[p.pos] ? 0.90 : 1.0;
+          const injPenalty = (p.injury > 0 || p.susp > 0) ? 0.65 : 1.0;
+          total += p.ovr * stamFactor * fitPenalty * injPenalty;
+        });
+
+        let avg = total / 11;
+        if (isMyClub) {
+          avg += (G.spirit - 70) * 0.08;
+        }
+        return Math.round(avg * 10) / 10;
+      }
+
+      function getMyNextMatch() {
+        const club = G.clubs[G.myClubId];
+        const lg = G.leagues[club.leagueId];
+        const wIdx = G.week - 1;
+
+        // Check if there's an unplayed European match this week
+        for (const cupKey of ['ucl', 'uel', 'uecl']) {
+          const cup = G.europe[cupKey];
+          for (let r = 0; r < cup.rounds.length; r++) {
+            const rd = cup.rounds[r];
+            if (rd.week === G.week) {
+              const m = rd.matches.find(x => (x.h === G.myClubId || x.a === G.myClubId) && x.hg === null);
+              if (m) {
+                return { type: 'europe', cupKey, cupName: cup.name, roundIdx: r, roundName: rd.name, match: m };
+              }
+            }
+          }
+        }
+
+        if (wIdx < lg.fixtures.length) {
+          const m = lg.fixtures[wIdx].find(x => x.h === G.myClubId || x.a === G.myClubId);
+          if (m && m.hg === null) {
+            return { type: 'league', leagueId: club.leagueId, match: m };
+          }
+        }
+        return null;
+      }
+
+      function quickSimMatch(homeClub, awayClub, isCup = false) {
+        const hp = getTeamPower(homeClub) + 2.4; // Home advantage
+        const ap = getTeamPower(awayClub);
+        const diff = (hp - ap) * 0.065;
+
+        let hg = 0, ag = 0;
+        for (let i = 0; i < 6; i++) {
+          if (Math.random() < clamp(0.22 + diff, 0.06, 0.48)) hg++;
+          if (Math.random() < clamp(0.18 - diff, 0.05, 0.44)) ag++;
+        }
+        if (isCup && hg === ag) {
+          if (Math.random() < 0.52) hg++; else ag++;
+        }
+
+        // Assign scorers
+        const assignGoals = (club, goals) => {
+          const attackers = club.squad.slice(0, 11).filter(p => p.pos !== 'KL');
+          for (let g = 0; g < goals; g++) {
+            const p = attackers[Math.floor(Math.random() * attackers.length)];
+            if (p) p.goals++;
+            const a = attackers[Math.floor(Math.random() * attackers.length)];
+            if (a && a !== p) a.assists++;
+          }
+        };
+        assignGoals(homeClub, hg);
+        assignGoals(awayClub, ag);
+        return { hg, ag };
+      }
+
+      function applyLeagueResult(hClub, aClub, hg, ag) {
+        hClub.stats.p++; aClub.stats.p++;
+        hClub.stats.gf += hg; hClub.stats.ga += ag;
+        aClub.stats.gf += ag; aClub.stats.ga += hg;
+        if (hg > ag) { hClub.stats.w++; hClub.stats.pts += 3; aClub.stats.l++; }
+        else if (hg < ag) { aClub.stats.w++; aClub.stats.pts += 3; hClub.stats.l++; }
+        else { hClub.stats.d++; aClub.stats.d++; hClub.stats.pts++; aClub.stats.pts++; }
+      }
+
+      function getLeagueTable(leagueId) {
+        return Object.values(G.clubs)
+          .filter(c => c.leagueId === leagueId)
+          .sort((a, b) => {
+            if (b.stats.pts !== a.stats.pts) return b.stats.pts - a.stats.pts;
+            const avB = b.stats.gf - b.stats.ga;
+            const avA = a.stats.gf - a.stats.ga;
+            if (avB !== avA) return avB - avA;
+            return b.stats.gf - a.stats.gf;
+          });
+      }
+
+      function advanceEuropeanRounds() {
+        ['ucl', 'uel', 'uecl'].forEach(cupKey => {
+          const cup = G.europe[cupKey];
+          for (let r = 0; r < cup.rounds.length; r++) {
+            const rd = cup.rounds[r];
+            if (rd.week === G.week) {
+              rd.matches.forEach(m => {
+                if (m.hg === null) {
+                  const res = quickSimMatch(G.clubs[m.h], G.clubs[m.a], true);
+                  m.hg = res.hg; m.ag = res.ag;
+                }
+              });
+              // Populate next round
+              const winners = rd.matches.map(m => m.hg >= m.ag ? m.h : m.a);
+              if (r < cup.rounds.length - 1 && cup.rounds[r + 1].matches.length === 0) {
+                for (let i = 0; i < winners.length; i += 2) {
+                  cup.rounds[r + 1].matches.push({ h: winners[i], a: winners[i + 1], hg: null, ag: null });
+                }
+              } else if (r === cup.rounds.length - 1 && !cup.winner) {
+                cup.winner = winners[0];
+                if (cup.winner === G.myClubId) {
+                  G.clubs[G.myClubId].budget += cup.prize;
+                  G.finances.euro += cup.prize;
+                  G.popularity = clamp(G.popularity + 12, 0, 100);
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function simulateAllOtherLeaguesForWeek(weekNum, skipLeagueId = null) {
+        const idx = weekNum - 1;
+        LEAGUES_META.forEach(lm => {
+          const lg = G.leagues[lm.id];
+          if (idx < lg.fixtures.length) {
+            lg.fixtures[idx].forEach(m => {
+              if (m.hg !== null) return;
+              if (lm.id === skipLeagueId && (m.h === G.myClubId || m.a === G.myClubId)) return;
+              const hC = G.clubs[m.h], aC = G.clubs[m.a];
+              const res = quickSimMatch(hC, aC, false);
+              m.hg = res.hg; m.ag = res.ag;
+              applyLeagueResult(hC, aC, res.hg, res.ag);
+            });
+          }
+        });
+      }
+
+      function processWeeklyMaintenance() {
+        const club = G.clubs[G.myClubId];
+        // Wages & Sponsor
+        const totalWage = club.squad.reduce((s, p) => s + p.wage, 0);
+        const sponsor = SPONSORS.find(s => s.id === G.sponsorId) || SPONSORS[0];
+        const tvIncome = Math.round(club.tier * 4500);
+        club.budget += sponsor.weekly + tvIncome - totalWage;
+        G.finances.wages += totalWage;
+        G.finances.tv += sponsor.weekly + tvIncome;
+
+        // Training & Recovery
+        const medBonus = G.facilities.medical;
+        const trBonus = G.facilities.training;
+        club.squad.forEach((p, idx) => {
+          if (p.injury > 0) p.injury = Math.max(0, p.injury - (Math.random() < medBonus * 0.25 ? 2 : 1));
+          if (p.susp > 0) p.susp = Math.max(0, p.susp - 1);
+
+          let rec = 12 + trBonus * 2;
+          if (G.training === 'fitness') rec += 7;
+          if (G.training === 'rest') rec += 15;
+          p.stamina = clamp(p.stamina + rec, 30, 100);
+
+          // Small growth chance for young players
+          if (p.age <= 24 && p.ovr < p.pot && Math.random() < 0.04 + trBonus * 0.015) {
+            if ((G.training === 'attack' && (p.pos === 'FV' || p.pos === 'OS')) ||
+                (G.training === 'defense' && (p.pos === 'DF' || p.pos === 'KL')) ||
+                Math.random() < 0.5) {
+              p.ovr++;
+              p.value = calcPlayerValue(p.ovr, p.age);
+            }
+          }
+        });
+
+        if (G.training === 'morale') G.spirit = clamp(G.spirit + 4, 10, 100);
+
+        // Occasional incoming AI transfer offer
+        if (!G.inbox && Math.random() < 0.16 && club.squad.length > 16) {
+          const target = club.squad[Math.floor(Math.random() * club.squad.length)];
+          const buyers = Object.values(G.clubs).filter(c => c.id !== G.myClubId && c.budget > target.value * 1.1);
+          if (buyers.length > 0) {
+            const buyer = buyers[Math.floor(Math.random() * buyers.length)];
+            const offer = Math.round((target.value * (1.05 + Math.random() * 0.25)) / 50000) * 50000;
+            G.inbox = { type: 'offer', buyerId: buyer.id, buyerName: buyer.name, playerId: target.id, playerName: target.name, offer };
+          }
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         7. LIVE INTERACTIVE MATCHDAY ENGINE
+         ------------------------------------------------------------------------ */
+      function startLiveMatch() {
+        const next = getMyNextMatch();
+        if (!next) {
+          openEndOfSeasonModal();
+          return;
+        }
+        const m = next.match;
+        const hClub = G.clubs[m.h];
+        const aClub = G.clubs[m.a];
+        const isHome = m.h === G.myClubId;
+
+        UI.match = {
+          next,
+          hClub, aClub, isHome,
+          minute: 0,
+          hg: 0, ag: 0,
+          hShots: 0, aShots: 0,
+          hOn: 0, aOn: 0,
+          poss: 50,
+          subsUsed: 0,
+          speed: 1,
+          paused: false,
+          finished: false,
+          timer: null,
+          log: [{ min: 0, text: `Maç başladı! ${hClub.stadium} tribünleri tıklım tıklım.`, cls: '' }]
+        };
+
+        UI.screen = 'match';
+        render();
+        runMatchLoop();
+      }
+
+      function runMatchLoop() {
+        if (!UI.match || UI.match.finished) return;
+        clearInterval(UI.match.timer);
+        const ms = UI.match.speed === 4 ? 95 : UI.match.speed === 2 ? 210 : 420;
+        UI.match.timer = setInterval(stepMatchMinute, ms);
+      }
+
+      function stepMatchMinute() {
+        const M = UI.match;
+        if (!M || M.paused || M.finished) return;
+
+        M.minute++;
+        const myClub = G.clubs[G.myClubId];
+        const ment = MENTALITIES.find(x => x.id === myClub.mentality) || MENTALITIES[1];
+
+        let hp = getTeamPower(M.hClub, M.isHome) + 2.2;
+        let ap = getTeamPower(M.aClub, !M.isHome);
+        if (M.isHome) { hp += ment.att * 0.35; ap -= ment.def * 0.25; }
+        else { ap += ment.att * 0.35; hp -= ment.def * 0.25; }
+
+        // Stamina drain on player's XI
+        if (M.minute % 10 === 0) {
+          myClub.squad.slice(0, 11).forEach(p => {
+            p.stamina = clamp(p.stamina - Math.round(2.2 * ment.stam), 20, 100);
+          });
+        }
+
+        // Possession momentum
+        const targetPoss = clamp(50 + (hp - ap) * 2.1 + (Math.random() * 14 - 7), 28, 72);
+        M.poss = Math.round(M.poss * 0.7 + targetPoss * 0.3);
+
+        // Event generation
+        const roll = Math.random();
+        if (roll < 0.17) {
+          const homeAttacks = Math.random() * 100 < M.poss;
+          const attClub = homeAttacks ? M.hClub : M.aClub;
+          const defClub = homeAttacks ? M.aClub : M.hClub;
+          const attPow = homeAttacks ? hp : ap;
+          const defPow = homeAttacks ? ap : hp;
+
+          const attackers = attClub.squad.slice(0, 11).filter(p => p.pos === 'FV' || p.pos === 'OS');
+          const shooter = attackers[Math.floor(Math.random() * attackers.length)] || attClub.squad[10];
+          const assister = attackers[Math.floor(Math.random() * attackers.length)];
+          const gk = defClub.squad[0];
+
+          if (homeAttacks) M.hShots++; else M.aShots++;
+
+          const goalChance = clamp(0.16 + (attPow - defPow) * 0.012, 0.06, 0.34);
+          if (Math.random() < goalChance) {
+            if (homeAttacks) { M.hg++; M.hOn++; } else { M.ag++; M.aOn++; }
+            shooter.goals++;
+            let assistTxt = '';
+            if (assister && assister.id !== shooter.id && Math.random() < 0.7) {
+              assister.assists++;
+              assistTxt = ` (Asist: ${assister.name})`;
+            }
+            M.log.unshift({ min: M.minute, text: `⚽ GOL! ${attClub.name} — ${shooter.name} ağları sarstı!${assistTxt}`, cls: 'comm-goal' });
+          } else if (Math.random() < 0.45) {
+            if (homeAttacks) M.hOn++; else M.aOn++;
+            M.log.unshift({ min: M.minute, text: `🧤 ${shooter.name} sert vurdu, ${gk ? gk.name : 'kaleci'} harika kurtardı!`, cls: '' });
+          }
+        } else if (roll < 0.195) {
+          // Yellow card
+          const c = Math.random() < 0.5 ? M.hClub : M.aClub;
+          const p = c.squad[1 + Math.floor(Math.random() * 10)];
+          if (p) {
+            p.yellows++;
+            if (p.yellows >= 5 && c.id === G.myClubId) { p.yellows = 0; p.susp = 1; }
+            M.log.unshift({ min: M.minute, text: `🟨 ${p.name} (${c.name}) sarı kart gördü.`, cls: 'comm-card' });
+          }
+        } else if (roll < 0.201 && M.minute > 15) {
+          // Rare injury
+          const p = myClub.squad[Math.floor(Math.random() * 11)];
+          if (p && p.injury === 0) {
+            p.injury = 1 + Math.floor(Math.random() * 3);
+            M.log.unshift({ min: M.minute, text: `🚑 ${p.name} sakatlandı! (${p.injury} hafta)`, cls: 'comm-inj' });
+          }
+        }
+
+        if (M.minute >= 90) {
+          finishLiveMatch();
+        } else {
+          renderMatchScreen();
+        }
+      }
+
+      function finishLiveMatch() {
+        const M = UI.match;
+        clearInterval(M.timer);
+        if (M.next.type === 'europe' && M.hg === M.ag) {
+          // Extra time / Penalties for knockout
+          if (Math.random() < 0.52) {
+            M.hg++;
+            M.log.unshift({ min: 90, text: `🏆 Penaltılarda ${M.hClub.name} turu geçti!`, cls: 'comm-goal' });
+          } else {
+            M.ag++;
+            M.log.unshift({ min: 90, text: `🏆 Penaltılarda ${M.aClub.name} turu geçti!`, cls: 'comm-goal' });
+          }
+        }
+        M.finished = true;
+        M.log.unshift({ min: 90, text: `⏱️ Maç sona erdi! ${M.hClub.name} ${M.hg} - ${M.ag} ${M.aClub.name}`, cls: 'comm-goal' });
+
+        // Record result
+        M.next.match.hg = M.hg;
+        M.next.match.ag = M.ag;
+
+        const myClub = G.clubs[G.myClubId];
+        const myGoals = M.isHome ? M.hg : M.ag;
+        const oppGoals = M.isHome ? M.ag : M.hg;
+
+        // Attendance & Ticket income if home
+        let attendance = 0, ticketRev = 0;
+        if (M.isHome) {
+          const priceFactor = clamp(1.22 - (G.ticketPrice - 20) * 0.0085, 0.35, 1.0);
+          const popFactor = 0.55 + (G.popularity / 100) * 0.45;
+          attendance = Math.round(myClub.capacity * clamp(priceFactor * popFactor, 0.25, 1.0));
+          ticketRev = attendance * G.ticketPrice;
+          myClub.budget += ticketRev;
+          G.finances.tickets += ticketRev;
+        }
+        M.attendance = attendance;
+        M.ticketRev = ticketRev;
+
+        // Spirit & Popularity changes
+        if (myGoals > oppGoals) {
+          G.spirit = clamp(G.spirit + 4, 10, 100);
+          G.popularity = clamp(G.popularity + 2, 10, 100);
+        } else if (myGoals < oppGoals) {
+          G.spirit = clamp(G.spirit - 5, 10, 100);
+          G.popularity = clamp(G.popularity - 2, 10, 100);
+        } else {
+          G.spirit = clamp(G.spirit + 1, 10, 100);
+        }
+
+        if (M.next.type === 'league') {
+          applyLeagueResult(M.hClub, M.aClub, M.hg, M.ag);
+          simulateAllOtherLeaguesForWeek(G.week, myClub.leagueId);
+          advanceEuropeanRounds();
+          processWeeklyMaintenance();
+          G.week++;
+        } else {
+          advanceEuropeanRounds();
+        }
+
+        autoSave();
+        renderMatchScreen();
+      }
+
+      /* ------------------------------------------------------------------------
+         8. END OF SEASON & MULTI-SEASON PROGRESSION
+         ------------------------------------------------------------------------ */
+      function openEndOfSeasonModal() {
+        const myClub = G.clubs[G.myClubId];
+        const table = getLeagueTable(myClub.leagueId);
+        const myPos = table.findIndex(c => c.id === G.myClubId) + 1;
+        const champ = table[0];
+        const prize = Math.max(2000000, (table.length - myPos + 1) * 1400000);
+        myClub.budget += prize;
+
+        const topScorer = Object.values(G.clubs)
+          .filter(c => c.leagueId === myClub.leagueId)
+          .flatMap(c => c.squad.map(p => ({ name: p.name, club: c.name, goals: p.goals })))
+          .sort((a, b) => b.goals - a.goals)[0];
+
+        const uclWinner = G.europe.ucl.winner ? G.clubs[G.europe.ucl.winner].name : '-';
+
+        showModal(
+          `🏆 ${G.season}/${String(G.season + 1).slice(-2)} Sezon Sonu`,
+          `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div><strong>Lig Şampiyonu:</strong> ${champ.name} (${champ.stats.pts} P)</div>
+              <div><strong>Senin Sıralaman:</strong> ${myPos}. sıra</div>
+              <div><strong>Sezon Sonu Ödülü:</strong> <span style="color:var(--accent);font-weight:800;">+${fmtMoney(prize)}</span></div>
+              <div><strong>Gol Kralı:</strong> ${topScorer ? `${topScorer.name} (${topScorer.club}) — ${topScorer.goals} Gol` : '-'}</div>
+              <div><strong>UEFA Şampiyonlar Ligi:</strong> ${uclWinner}</div>
+              <hr style="border:none;border-top:1px solid var(--border-color);margin:4px 0;">
+              <div style="font-size:12.5px;color:var(--text-muted);">
+                Yeni sezona geçildiğinde tüm oyuncular +1 yaşlanacak, gençler gelişecek, emekli olanların yerine altyapıdan yeni yetenekler çıkacak ve yeni Avrupa kupaları kuraları çekilecek.
+              </div>
+            </div>
+          `,
+          [{ text: `${G.season + 1}/${String(G.season + 2).slice(-2)} Sezonuna Başla`, cls: 'btn-primary', onClick: startNextSeason }]
+        );
+      }
+
+      function startNextSeason() {
+        G.season++;
+        G.week = 1;
+        G.finances = { tickets: 0, tv: 0, euro: 0, wages: 0, transfers: 0 };
+
+        Object.values(G.clubs).forEach(club => {
+          club.stats = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+          const pool = NAME_POOLS[club.leagueId];
+          club.squad.forEach(p => {
+            p.age++;
+            p.goals = 0; p.assists = 0; p.yellows = 0; p.susp = 0; p.injury = 0; p.stamina = 98;
+            if (p.age <= 24 && p.ovr < p.pot) p.ovr = Math.min(p.pot, p.ovr + Math.floor(Math.random() * 3) + 1);
+            else if (p.age >= 33) p.ovr = Math.max(58, p.ovr - Math.floor(Math.random() * 3));
+            // Retirement replacement
+            if (p.age >= 39) {
+              const fn = pool.first[Math.floor(Math.random() * pool.first.length)];
+              const ln = pool.last[Math.floor(Math.random() * pool.last.length)];
+              const bonus = club.id === G.myClubId ? G.facilities.academy * 2 : 0;
+              p.name = fn + ' ' + ln;
+              p.age = 18;
+              p.ovr = clamp(club.tier - 8 + bonus + Math.floor(Math.random() * 6), 60, 82);
+              p.pot = clamp(p.ovr + 10 + bonus, p.ovr, 95);
+            }
+            p.value = calcPlayerValue(p.ovr, p.age);
+            p.wage = calcPlayerWage(p.ovr);
+          });
+          club.squad = sortSquadBestXI(club.squad, club.formation);
+        });
+
+        LEAGUES_META.forEach(lm => {
+          const ids = Object.values(G.clubs).filter(c => c.leagueId === lm.id).map(c => c.id);
+          G.leagues[lm.id].fixtures = generateRoundRobin(ids);
+        });
+
+        G.europe = createEuropeanCups(G.clubs, G.leagues);
+        autoSave();
+        UI.screen = 'hub';
+        render();
+        showToast(`${G.season}/${String(G.season + 1).slice(-2)} sezonu başladı!`);
+      }
+
+      /* ------------------------------------------------------------------------
+         9. RENDERING ENGINE
+         ------------------------------------------------------------------------ */
+      function render() {
+        const app = document.getElementById('app');
+        if (UI.screen === 'intro') { app.innerHTML = viewIntro(); bindIntro(); return; }
+        if (UI.screen === 'new_career') { app.innerHTML = viewNewCareer(); bindNewCareer(); return; }
+        if (UI.screen === 'match') { renderMatchScreen(); return; }
+
+        const club = G.clubs[G.myClubId];
+        const seasonStr = `${G.season}/${String(G.season + 1).slice(-2)}`;
+
+        let content = '';
+        if (UI.screen === 'hub') content = viewHub();
+        else if (UI.screen === 'squad') content = viewSquad();
+        else if (UI.screen === 'league') content = viewLeague();
+        else if (UI.screen === 'europe') content = viewEurope();
+        else if (UI.screen === 'transfer') content = viewTransfer();
+        else if (UI.screen === 'stadium') content = viewStadium();
+        else if (UI.screen === 'finance') content = viewFinance();
+        else if (UI.screen === 'stats') content = viewStats();
+        else if (UI.screen === 'save') content = viewSave();
+
+        app.innerHTML = `
+          <header class="top-bar">
+            <div class="top-club">
+              ${crestSVG(club.c1, club.c2, 34)}
+              <div class="top-club-info">
+                <div class="top-club-name">${club.name}</div>
+                <div class="top-club-sub">${G.managerName} • ${seasonStr} • Hafta ${G.week}</div>
+              </div>
+            </div>
+            <div class="top-actions">
+              <button class="icon-btn" id="btn-theme" title="Tema Değiştir">${UI.theme === 'retro' ? '🌙 Gece' : '💾 2003'}</button>
+              <button class="icon-btn" id="btn-quick-save" title="Hızlı Kaydet">💾</button>
+            </div>
+          </header>
+          <main class="screen">${content}</main>
+          <nav class="bottom-nav">
+            <button class="nav-item ${UI.screen === 'hub' ? 'active' : ''}" data-nav="hub"><span class="nav-ico">🏟️</span>Merkez</button>
+            <button class="nav-item ${UI.screen === 'squad' ? 'active' : ''}" data-nav="squad"><span class="nav-ico">👕</span>Kadro</button>
+            <button class="nav-item ${UI.screen === 'league' ? 'active' : ''}" data-nav="league"><span class="nav-ico">📊</span>Lig</button>
+            <button class="nav-item ${UI.screen === 'transfer' ? 'active' : ''}" data-nav="transfer"><span class="nav-ico">🤝</span>Transfer</button>
+            <button class="nav-item ${UI.screen === 'stadium' ? 'active' : ''}" data-nav="stadium"><span class="nav-ico">🏗️</span>Stadyum</button>
+          </nav>
+        `;
+
+        // Bind global header & bottom nav
+        document.getElementById('btn-theme').onclick = () => {
+          UI.theme = UI.theme === 'retro' ? 'modern' : 'retro';
+          localStorage.setItem('ac26_theme', UI.theme);
+          document.body.classList.toggle('theme-retro', UI.theme === 'retro');
+          render();
+        };
+        document.getElementById('btn-quick-save').onclick = () => {
+          if (saveToSlot('slot1')) showToast('Slot 1 üzerine kaydedildi!');
+        };
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.onclick = () => { UI.screen = btn.dataset.nav; UI.selectedPlayerIdx = null; render(); window.scrollTo(0, 0); };
+        });
+
+        // Bind active screen events
+        if (UI.screen === 'hub') bindHub();
+        else if (UI.screen === 'squad') bindSquad();
+        else if (UI.screen === 'league') bindLeague();
+        else if (UI.screen === 'europe') bindEurope();
+        else if (UI.screen === 'transfer') bindTransfer();
+        else if (UI.screen === 'stadium') bindStadium();
+        else if (UI.screen === 'finance') bindFinance();
+        else if (UI.screen === 'stats') bindStats();
+        else if (UI.screen === 'save') bindSave();
+      }
+
+      /* --- INTRO SCREEN --- */
+      function viewIntro() {
+        const slots = ['auto', 'slot1', 'slot2', 'slot3'].map(k => ({ key: k, meta: getSlotMeta(k) })).filter(x => x.meta);
+        return `
+          <div class="screen" style="justify-content:center;min-height:92vh;">
+            <div class="intro-hero">
+              <!-- Bespoke Classic ActualCoach Diving Goalkeepers SVG -->
+              <svg viewBox="0 0 320 96" width="100%" height="92" style="max-width:340px;margin:0 auto;display:block;">
+                <defs>
+                  <linearGradient id="crestG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#10b981"/>
+                    <stop offset="100%" stop-color="#f59e0b"/>
+                  </linearGradient>
+                </defs>
+                <!-- Left Diving Goalkeeper -->
+                <g transform="translate(16,18)">
+                  <path d="M10 48 L48 26 L74 18" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" fill="none"/>
+                  <circle cx="52" cy="18" r="8" fill="#fde68a"/>
+                  <path d="M22 44 L8 60 M32 38 L24 58" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="77" cy="16" r="5" fill="#ffffff"/>
+                </g>
+                <!-- Center Football Crest -->
+                <g transform="translate(132,10)">
+                  <path d="M28 4 L52 12 V34 C52 50 40 62 28 68 C16 62 4 50 4 34 V12 Z" fill="url(#crestG)" stroke="#ffffff" stroke-width="2.5"/>
+                  <circle cx="28" cy="34" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+                  <polygon points="28,25 35,30 32,39 24,39 21,30" fill="#0f172a"/>
+                </g>
+                <!-- Right Diving Goalkeeper -->
+                <g transform="translate(216,18)">
+                  <path d="M78 48 L40 26 L14 18" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" fill="none"/>
+                  <circle cx="36" cy="18" r="8" fill="#fde68a"/>
+                  <path d="M66 44 L80 60 M56 38 L64 58" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="11" cy="16" r="5" fill="#ffffff"/>
+                </g>
+              </svg>
+
+              <div class="intro-title">ACTUALCOACH 26/27</div>
+              <div class="intro-sub">European Edition • 6 Büyük Lig • 114 Gerçek Kulüp</div>
+
+              <div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:0 auto;">
+                <button class="btn btn-primary btn-block" id="intro-new">⚽ Yeni Kariyer Başlat</button>
+                <button class="btn btn-block" id="intro-load">📂 Kayıtlı Oyun Yükle (${slots.length})</button>
+                <button class="btn btn-block" id="intro-help">❓ Nasıl Oynanır?</button>
+                <button class="btn btn-sm btn-block" id="intro-theme">🎨 Tema: ${UI.theme === 'retro' ? 'Retro 2003' : 'Modern Gece'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindIntro() {
+        document.getElementById('intro-new').onclick = () => { UI.screen = 'new_career'; render(); };
+        document.getElementById('intro-theme').onclick = () => {
+          UI.theme = UI.theme === 'retro' ? 'modern' : 'retro';
+          localStorage.setItem('ac26_theme', UI.theme);
+          document.body.classList.toggle('theme-retro', UI.theme === 'retro');
+          render();
+        };
+        document.getElementById('intro-help').onclick = () => {
+          showModal('Nasıl Oynanır?', `
+            <ul style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px;">
+              <li><strong>Klasik ActualCoach Ruhu:</strong> 6 büyük Avrupa liginden (Serie A, Süper Lig, Premier Lig, La Liga, Bundesliga, Ligue 1) dilediğin takımı seç.</li>
+              <li><strong>Kadro & Taktik:</strong> Diziliş ve oyun anlayışını belirle, iki oyuncuya dokunarak ilk 11 ve yedekler arasında yer değiştir.</li>
+              <li><strong>Canlı Maç Motoru:</strong> Maç sırasında taktik değiştir, 5 oyuncu değişikliği yap ve hızı 1x–4x arasında ayarla.</li>
+              <li><strong>Stadyum & Transfer:</strong> Tribünleri büyüt, bilet fiyatını ayarla, tüm Avrupa liglerinden oyuncu transfer et ve Avrupa kupalarını kazan!</li>
+            </ul>
+          `, [{ text: 'Anladım', cls: 'btn-primary' }]);
+        };
+        document.getElementById('intro-load').onclick = () => {
+          const keys = [
+            { k: 'auto', label: 'Otomatik Kayıt' },
+            { k: 'slot1', label: 'Kayıt Slotu 1' },
+            { k: 'slot2', label: 'Kayıt Slotu 2' },
+            { k: 'slot3', label: 'Kayıt Slotu 3' }
+          ];
+          const html = keys.map(x => {
+            const m = getSlotMeta(x.k);
+            if (!m) return `<div class="stat-box" style="margin-bottom:8px;opacity:0.55;"><strong>${x.label}</strong><span>Boş Slot</span></div>`;
+            return `<button class="btn btn-block" data-load-slot="${x.k}" style="justify-content:space-between;margin-bottom:8px;">
+              <span>${m.clubName} (${m.season} H${m.week})</span>
+              <span class="tabular" style="color:var(--accent);">${fmtMoney(m.budget)}</span>
+            </button>`;
+          }).join('');
+          showModal('Kayıtlı Oyun Yükle', html, [{ text: 'Kapat' }]);
+          document.querySelectorAll('[data-load-slot]').forEach(b => {
+            b.onclick = () => { closeModal(); loadFromSlot(b.dataset.loadSlot); };
+          });
+        };
+      }
+
+      /* --- NEW CAREER SCREEN --- */
+      let ncLeague = 'serie_a';
+      function viewNewCareer() {
+        const clubs = CLUBS_RAW[ncLeague];
+        return `
+          <div class="screen">
+            <div class="card">
+              <div class="card-title">
+                <span>Yeni Kariyer Kurulumu</span>
+                <button class="btn btn-sm" id="nc-back">← Geri</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div>
+                  <label class="stat-label">Teknik Direktör Adı</label>
+                  <input type="text" id="nc-name" value="Fatih Hoca" maxlength="24" />
+                </div>
+                <div>
+                  <label class="stat-label">Lig Seçimi (6 Büyük Avrupa Ligi)</label>
+                  <select id="nc-league">
+                    ${LEAGUES_META.map(l => `<option value="${l.id}" ${l.id === ncLeague ? 'selected' : ''}>${l.flag} ${l.country} — ${l.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="stat-label">Kulüp Seçimi (${clubs.length} Takım)</label>
+                  <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px;max-height:52vh;overflow-y:auto;">
+                    ${clubs.map(([id, name, stad, cap, c1, c2, bud, tier]) => `
+                      <button class="player-row" data-pick-club="${id}" style="width:100%;text-align:left;color:var(--text-main);">
+                        <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                          ${crestSVG(c1, c2, 30)}
+                          <div style="min-width:0;">
+                            <div style="font-weight:800;font-size:14px;">${name}</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);">${stad} • Güç ${tier}</div>
+                          </div>
+                        </div>
+                        <div class="tabular" style="font-weight:800;color:var(--accent);font-size:13px;">€${bud}M</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindNewCareer() {
+        document.getElementById('nc-back').onclick = () => { UI.screen = 'intro'; render(); };
+        document.getElementById('nc-league').onchange = (e) => { ncLeague = e.target.value; render(); };
+        document.querySelectorAll('[data-pick-club]').forEach(btn => {
+          btn.onclick = () => {
+            const name = document.getElementById('nc-name').value;
+            startNewCareer(name, btn.dataset.pickClub);
+          };
+        });
+      }
+
+      /* --- MAIN CONTROL HUB --- */
+      function viewHub() {
+        const club = G.clubs[G.myClubId];
+        const table = getLeagueTable(club.leagueId);
+        const myRank = table.findIndex(c => c.id === G.myClubId) + 1;
+        const totalWage = club.squad.reduce((s, p) => s + p.wage, 0);
+        const next = getMyNextMatch();
+
+        let nextHtml = '';
+        if (next) {
+          const m = next.match;
+          const hC = G.clubs[m.h], aC = G.clubs[m.a];
+          const compLabel = next.type === 'europe' ? `🏆 ${next.cupName} — ${next.roundName}` : `⚽ Lig — Hafta ${G.week}`;
+          nextHtml = `
+            <div class="card next-match-card">
+              <div class="card-title">
+                <span>${compLabel}</span>
+                <span class="pill">${m.h === G.myClubId ? 'İÇ SAHA' : 'DEPLASMAN'}</span>
+              </div>
+              <div class="matchup-row">
+                <div class="matchup-team">
+                  ${crestSVG(hC.c1, hC.c2, 40)}
+                  <div class="matchup-team-name">${hC.name}</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);">Güç ${getTeamPower(hC, hC.id === G.myClubId)}</div>
+                </div>
+                <div class="vs-badge">VS</div>
+                <div class="matchup-team">
+                  ${crestSVG(aC.c1, aC.c2, 40)}
+                  <div class="matchup-team-name">${aC.name}</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);">Güç ${getTeamPower(aC, aC.id === G.myClubId)}</div>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-block" id="btn-play-match" style="font-size:16px;min-height:48px;">⚽ MAÇA ÇIK</button>
+            </div>
+          `;
+        } else {
+          nextHtml = `
+            <div class="card next-match-card" style="text-align:center;">
+              <div style="font-weight:800;font-size:16px;margin-bottom:10px;">🏁 Sezon Tamamlandı!</div>
+              <button class="btn btn-gold btn-block" id="btn-play-match">🏆 Sezon Sonu Ödülleri & Yeni Sezon</button>
+            </div>
+          `;
+        }
+
+        const inboxHtml = G.inbox ? `
+          <div class="news-banner">
+            <div><strong>📩 Transfer Teklifi:</strong> ${G.inbox.buyerName}, <strong>${G.inbox.playerName}</strong> için <strong>${fmtMoney(G.inbox.offer)}</strong> teklif etti!</div>
+            <button class="btn btn-sm btn-gold" id="btn-open-offer">İncele</button>
+          </div>
+        ` : '';
+
+        return `
+          ${inboxHtml}
+          ${nextHtml}
+
+          <div class="card">
+            <div class="card-title">
+              <span>${club.stadium}</span>
+              <span class="tabular">${club.capacity.toLocaleString('tr-TR')} Kapasite</span>
+            </div>
+            ${stadiumSVG(G.facilities.stadium)}
+            <div class="stats-grid" style="margin-top:10px;">
+              <div class="stat-box">
+                <span class="stat-label">Bütçe</span>
+                <span class="stat-val tabular" style="color:${club.budget >= 0 ? 'var(--accent)' : 'var(--danger)'};">${fmtMoney(club.budget)}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Haftalık Maaş</span>
+                <span class="stat-val tabular">${fmtMoney(totalWage)}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Takım Ruhu</span>
+                <span class="stat-val tabular">%${G.spirit}</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Popülarite / Sıra</span>
+                <span class="stat-val tabular">%${G.popularity} • ${myRank}.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hub-menu">
+            <button class="hub-tile" data-go="squad"><span class="tile-ico">👕</span>Kadro & Taktik</button>
+            <button class="hub-tile" data-go="league"><span class="tile-ico">📊</span>Lig Tablosu</button>
+            <button class="hub-tile" data-go="europe"><span class="tile-ico">🏆</span>Avrupa Kupaları</button>
+            <button class="hub-tile" data-go="transfer"><span class="tile-ico">🤝</span>Transfer Pazarı</button>
+            <button class="hub-tile" data-go="stadium"><span class="tile-ico">🏗️</span>Stadyum & Tesis</button>
+            <button class="hub-tile" data-go="finance"><span class="tile-ico">💰</span>Antrenman & Finans</button>
+            <button class="hub-tile" data-go="stats"><span class="tile-ico">📅</span>Fikstür & Gol Kralı</button>
+            <button class="hub-tile" data-go="save"><span class="tile-ico">💾</span>Kayıt / Yükle</button>
+          </div>
+        `;
+      }
+
+      function bindHub() {
+        document.getElementById('btn-play-match').onclick = startLiveMatch;
+        document.querySelectorAll('[data-go]').forEach(b => {
+          b.onclick = () => { UI.screen = b.dataset.go; render(); window.scrollTo(0, 0); };
+        });
+        const offerBtn = document.getElementById('btn-open-offer');
+        if (offerBtn && G.inbox) {
+          offerBtn.onclick = () => {
+            const inf = G.inbox;
+            showModal('Gelen Transfer Teklifi', `
+              <strong>${inf.buyerName}</strong> kulübü, oyuncun <strong>${inf.playerName}</strong> için <strong>${fmtMoney(inf.offer)}</strong> bonservis bedeli öneriyor. Kabul ediyor musun?
+            `, [
+              { text: 'Reddet', onClick: () => { G.inbox = null; render(); } },
+              { text: 'Satışı Onayla', cls: 'btn-primary', onClick: () => {
+                const myClub = G.clubs[G.myClubId];
+                const idx = myClub.squad.findIndex(p => p.id === inf.playerId);
+                if (idx >= 0) {
+                  const [p] = myClub.squad.splice(idx, 1);
+                  G.clubs[inf.buyerId].squad.push(p);
+                  G.clubs[inf.buyerId].budget -= inf.offer;
+                  myClub.budget += inf.offer;
+                  G.finances.transfers += inf.offer;
+                  showToast(`${p.name}, ${fmtMoney(inf.offer)} karşılığında satıldı!`);
+                }
+                G.inbox = null;
+                autoSave();
+                render();
+              }}
+            ]);
+          };
+        }
+      }
+
+      /* --- SQUAD & TACTICS SCREEN --- */
+      function viewSquad() {
+        const club = G.clubs[G.myClubId];
+        const xi = club.squad.slice(0, 11);
+        const bench = club.squad.slice(11);
+        const req = FORMATIONS[club.formation];
+
+        // Group XI for mini-pitch
+        const pitchRows = [
+          xi.slice(11 - req.FV),
+          xi.slice(1 + req.DF, 11 - req.FV),
+          xi.slice(1, 1 + req.DF),
+          [xi[0]]
+        ];
+
+        const renderRow = (p, idx) => {
+          const sel = UI.selectedPlayerIdx === idx ? 'selected' : '';
+          const status = p.injury > 0 ? `🚑${p.injury}h` : p.susp > 0 ? `🟥${p.susp}m` : '';
+          return `
+            <div class="player-row ${sel}" data-pidx="${idx}">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="pos-badge pos-${p.pos}">${p.pos}</span>
+                <div style="min-width:0;">
+                  <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name} ${status}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">Yaş ${p.age} • ${p.goals}G ${p.assists}A • ${fmtMoney(p.wage)}/h</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <div style="text-align:right;">
+                  <div class="stamina-bar"><div class="stamina-fill" style="width:${p.stamina}%;background:${p.stamina < 55 ? 'var(--danger)' : 'var(--accent)'};"></div></div>
+                  <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">%${p.stamina}</div>
+                </div>
+                <div class="tabular" style="font-weight:900;font-size:16px;color:var(--gold);min-width:26px;text-align:right;">${p.ovr}</div>
+              </div>
+            </div>
+          `;
+        };
+
+        return `
+          <div class="card">
+            <div class="card-title">
+              <span>Taktik & Diziliş (Güç: ${getTeamPower(club, true)})</span>
+              <button class="btn btn-sm btn-primary" id="btn-best-xi">✨ En İyi 11</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <div>
+                <label class="stat-label">Diziliş</label>
+                <select id="sel-form">
+                  ${Object.keys(FORMATIONS).map(f => `<option value="${f}" ${f === club.formation ? 'selected' : ''}>${f}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="stat-label">Oyun Anlayışı</label>
+                <select id="sel-ment">
+                  ${MENTALITIES.map(m => `<option value="${m.id}" ${m.id === club.mentality ? 'selected' : ''}>${m.label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="pitch">
+              ${pitchRows.map(row => `
+                <div class="pitch-row">
+                  ${row.map(p => {
+                    const idx = club.squad.indexOf(p);
+                    const sel = UI.selectedPlayerIdx === idx ? 'selected' : '';
+                    return `<div class="pitch-node ${sel}" data-pidx="${idx}">
+                      <div class="pitch-ovr">${p.ovr}</div>
+                      <div class="pitch-name">${p.name.split(' ').slice(-1)[0]}</div>
+                    </div>`;
+                  }).join('')}
+                </div>
+              `).join('')}
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;text-align:center;">
+              İpucu: Yer değiştirmek için iki oyuncuya sırayla dokun.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>İlk 11</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${xi.map((p, i) => renderRow(p, i)).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Yedekler & Kadro Dışı (${bench.length})</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${bench.map((p, i) => renderRow(p, i + 11)).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function bindSquad() {
+        const club = G.clubs[G.myClubId];
+        document.getElementById('sel-form').onchange = (e) => { club.formation = e.target.value; render(); };
+        document.getElementById('sel-ment').onchange = (e) => { club.mentality = e.target.value; render(); };
+        document.getElementById('btn-best-xi').onclick = () => {
+          club.squad = sortSquadBestXI(club.squad, club.formation);
+          UI.selectedPlayerIdx = null;
+          showToast('En iyi 11 otomatik seçildi!');
+          render();
+        };
+        document.querySelectorAll('[data-pidx]').forEach(el => {
+          el.onclick = () => {
+            const idx = parseInt(el.dataset.pidx, 10);
+            if (UI.selectedPlayerIdx === null) {
+              UI.selectedPlayerIdx = idx;
+              render();
+            } else if (UI.selectedPlayerIdx === idx) {
+              UI.selectedPlayerIdx = null;
+              render();
+            } else {
+              const tmp = club.squad[UI.selectedPlayerIdx];
+              club.squad[UI.selectedPlayerIdx] = club.squad[idx];
+              club.squad[idx] = tmp;
+              UI.selectedPlayerIdx = null;
+              render();
+            }
+          };
+        });
+      }
+
+      /* --- LEAGUE TABLE SCREEN --- */
+      function viewLeague() {
+        const lid = UI.selectedLeagueView || G.clubs[G.myClubId].leagueId;
+        const meta = LEAGUES_META.find(l => l.id === lid);
+        const table = getLeagueTable(lid);
+        const total = table.length;
+
+        return `
+          <div class="card">
+            <div class="card-title"><span>Avrupa Ligleri Puan Durumu</span></div>
+            <select id="lg-switch" style="margin-bottom:10px;">
+              ${LEAGUES_META.map(l => `<option value="${l.id}" ${l.id === lid ? 'selected' : ''}>${l.flag} ${l.country} — ${l.name}</option>`).join('')}
+            </select>
+            <div class="table-wrap">
+              <table class="tabular">
+                <thead>
+                  <tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr>
+                </thead>
+                <tbody>
+                  ${table.map((c, i) => {
+                    const rank = i + 1;
+                    let zone = '';
+                    if (rank <= meta.ucl) zone = 'zone-ucl';
+                    else if (rank <= meta.ucl + meta.uel) zone = 'zone-uel';
+                    else if (rank <= meta.ucl + meta.uel + meta.uecl) zone = 'zone-uecl';
+                    else if (rank > total - meta.rel) zone = 'zone-rel';
+                    const av = c.stats.gf - c.stats.ga;
+                    return `<tr class="${zone} ${c.id === G.myClubId ? 'my-row' : ''}">
+                      <td>${rank}</td>
+                      <td>${c.name}</td>
+                      <td>${c.stats.p}</td>
+                      <td>${c.stats.w}</td>
+                      <td>${c.stats.d}</td>
+                      <td>${c.stats.l}</td>
+                      <td>${av > 0 ? '+' + av : av}</td>
+                      <td><strong>${c.stats.pts}</strong></td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--text-muted);margin-top:10px;">
+              <span>🟦 Şampiyonlar Ligi</span>
+              <span>🟧 Avrupa Ligi</span>
+              <span>🟩 Konferans Ligi</span>
+              <span>🟥 Düşme Hattı</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindLeague() {
+        document.getElementById('lg-switch').onchange = (e) => { UI.selectedLeagueView = e.target.value; render(); };
+      }
+
+      /* --- EUROPEAN CUPS SCREEN --- */
+      function viewEurope() {
+        const cup = G.europe[UI.europeTab];
+        return `
+          <div class="card">
+            <div class="card-title"><span>Avrupa Kupaları</span><span class="pill">Ödül: ${fmtMoney(cup.prize)}</span></div>
+            <div class="tabs" style="margin-bottom:12px;">
+              <button class="tab-btn ${UI.europeTab === 'ucl' ? 'active' : ''}" data-etab="ucl">Şampiyonlar Ligi</button>
+              <button class="tab-btn ${UI.europeTab === 'uel' ? 'active' : ''}" data-etab="uel">Avrupa Ligi</button>
+              <button class="tab-btn ${UI.europeTab === 'uecl' ? 'active' : ''}" data-etab="uecl">Konferans Ligi</button>
+            </div>
+            ${cup.winner ? `<div class="news-banner" style="margin-bottom:10px;">🏆 <strong>Şampiyon:</strong> ${G.clubs[cup.winner].name}</div>` : ''}
+            ${cup.rounds.map(rd => `
+              <div style="margin-bottom:12px;">
+                <div class="stat-label" style="margin-bottom:6px;">${rd.name} (Hafta ${rd.week})</div>
+                ${rd.matches.length === 0 ? `<div style="font-size:12.5px;color:var(--text-muted);">Önceki tur tamamlandığında belirlenecek.</div>` :
+                  rd.matches.map(m => `
+                    <div class="player-row" style="margin-bottom:6px;cursor:default;">
+                      <span style="flex:1;font-weight:${m.h === G.myClubId ? '800' : '600'};">${G.clubs[m.h].name}</span>
+                      <span class="pill tabular">${m.hg === null ? 'vs' : `${m.hg} - ${m.ag}`}</span>
+                      <span style="flex:1;text-align:right;font-weight:${m.a === G.myClubId ? '800' : '600'};">${G.clubs[m.a].name}</span>
+                    </div>
+                  `).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function bindEurope() {
+        document.querySelectorAll('[data-etab]').forEach(b => {
+          b.onclick = () => { UI.europeTab = b.dataset.etab; render(); };
+        });
+      }
+
+      /* --- TRANSFER MARKET SCREEN --- */
+      function viewTransfer() {
+        const myClub = G.clubs[G.myClubId];
+        const f = UI.transferFilter;
+
+        let listHtml = '';
+        if (UI.transferTab === 'buy') {
+          const results = [];
+          Object.values(G.clubs).forEach(c => {
+            if (c.id === G.myClubId) return;
+            if (f.league !== 'all' && c.leagueId !== f.league) return;
+            c.squad.forEach(p => {
+              if (f.pos !== 'all' && p.pos !== f.pos) return;
+              if (p.ovr < f.minOvr) return;
+              if (p.value > f.maxPrice * 1000000) return;
+              if (f.q && !p.name.toLowerCase().includes(f.q.toLowerCase())) return;
+              results.push({ p, c });
+            });
+          });
+          results.sort((a, b) => b.p.ovr - a.p.ovr);
+          const sliced = results.slice(0, 30);
+
+          listHtml = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+              <select id="tf-lg">
+                <option value="all">Tüm Ligler</option>
+                ${LEAGUES_META.map(l => `<option value="${l.id}" ${f.league === l.id ? 'selected' : ''}>${l.flag} ${l.name}</option>`).join('')}
+              </select>
+              <select id="tf-pos">
+                <option value="all">Tüm Mevkiler</option>
+                ${['KL','DF','OS','FV'].map(pos => `<option value="${pos}" ${f.pos === pos ? 'selected' : ''}>${pos}</option>`).join('')}
+              </select>
+              <input type="text" id="tf-q" placeholder="Oyuncu adı ara..." value="${f.q}" />
+              <select id="tf-ovr">
+                ${[60,70,75,80,85].map(v => `<option value="${v}" ${f.minOvr === v ? 'selected' : ''}>Min Güç: ${v}+</option>`).join('')}
+              </select>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${sliced.length === 0 ? '<div style="color:var(--text-muted);text-align:center;padding:14px;">Kriterlere uygun oyuncu bulunamadı.</div>' :
+                sliced.map(({ p, c }) => `
+                  <div class="player-row" data-buy="${c.id}|${p.id}">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                      <span class="pos-badge pos-${p.pos}">${p.pos}</span>
+                      <div style="min-width:0;">
+                        <div style="font-weight:700;font-size:13.5px;">${p.name} (${p.age})</div>
+                        <div style="font-size:11px;color:var(--text-muted);">${c.name} • Güç ${p.ovr}</div>
+                      </div>
+                    </div>
+                    <div class="tabular" style="font-weight:800;color:var(--accent);font-size:13px;">${fmtMoney(p.value)}</div>
+                  </div>
+                `).join('')}
+            </div>
+          `;
+        } else {
+          listHtml = `
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${myClub.squad.map(p => `
+                <div class="player-row" data-sell="${p.id}">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="pos-badge pos-${p.pos}">${p.pos}</span>
+                    <div>
+                      <div style="font-weight:700;font-size:13.5px;">${p.name} (${p.age})</div>
+                      <div style="font-size:11px;color:var(--text-muted);">Güç ${p.ovr} • Maaş ${fmtMoney(p.wage)}/h</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-sm btn-gold">Sat (${fmtMoney(p.value * 0.85)})</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="card">
+            <div class="card-title">
+              <span>Transfer Pazarı</span>
+              <span class="tabular" style="color:var(--accent);">Bütçe: ${fmtMoney(myClub.budget)}</span>
+            </div>
+            <div class="tabs" style="margin-bottom:10px;">
+              <button class="tab-btn ${UI.transferTab === 'buy' ? 'active' : ''}" data-ttab="buy">Oyuncu Al</button>
+              <button class="tab-btn ${UI.transferTab === 'sell' ? 'active' : ''}" data-ttab="sell">Oyuncu Sat</button>
+            </div>
+            ${listHtml}
+          </div>
+        `;
+      }
+
+      function bindTransfer() {
+        const myClub = G.clubs[G.myClubId];
+        document.querySelectorAll('[data-ttab]').forEach(b => {
+          b.onclick = () => { UI.transferTab = b.dataset.ttab; render(); };
+        });
+        if (UI.transferTab === 'buy') {
+          document.getElementById('tf-lg').onchange = (e) => { UI.transferFilter.league = e.target.value; render(); };
+          document.getElementById('tf-pos').onchange = (e) => { UI.transferFilter.pos = e.target.value; render(); };
+          document.getElementById('tf-ovr').onchange = (e) => { UI.transferFilter.minOvr = parseInt(e.target.value, 10); render(); };
+          document.getElementById('tf-q').oninput = (e) => { UI.transferFilter.q = e.target.value; render(); };
+          document.querySelectorAll('[data-buy]').forEach(row => {
+            row.onclick = () => {
+              const [cid, pid] = row.dataset.buy.split('|');
+              const seller = G.clubs[cid];
+              const p = seller.squad.find(x => x.id === pid);
+              if (!p) return;
+              const askPrice = Math.round((p.value * 1.15) / 50000) * 50000;
+              showModal('Transfer Teklifi', `
+                <div><strong>${p.name}</strong> (${p.pos}, Güç ${p.ovr}, Yaş ${p.age})</div>
+                <div style="margin:6px 0;">Kulüp: <strong>${seller.name}</strong></div>
+                <div>İstenen Bonservis: <strong style="color:var(--accent);">${fmtMoney(askPrice)}</strong></div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Haftalık Maaş: ${fmtMoney(p.wage)} • Mevcut Bütçen: ${fmtMoney(myClub.budget)}</div>
+              `, [
+                { text: 'Vazgeç' },
+                { text: 'Transfer Et', cls: 'btn-primary', onClick: () => {
+                  if (myClub.budget < askPrice) { showToast('Yetersiz bütçe!'); return; }
+                  if (seller.squad.length <= 15) { showToast(`${seller.name} kadro darlığı nedeniyle satmıyor.`); return; }
+                  seller.squad = seller.squad.filter(x => x.id !== p.id);
+                  seller.budget += askPrice;
+                  myClub.budget -= askPrice;
+                  G.finances.transfers -= askPrice;
+                  myClub.squad.push(p);
+                  autoSave();
+                  showToast(`${p.name} kadrona katıldı!`);
+                  render();
+                }}
+              ]);
+            };
+          });
+        } else {
+          document.querySelectorAll('[data-sell]').forEach(row => {
+            row.onclick = () => {
+              if (myClub.squad.length <= 15) { showToast('Kadroda en az 15 oyuncu bulunmalı!'); return; }
+              const pid = row.dataset.sell;
+              const p = myClub.squad.find(x => x.id === pid);
+              const price = Math.round((p.value * 0.85) / 50000) * 50000;
+              showModal('Oyuncu Satışı', `<strong>${p.name}</strong> oyuncusunu <strong>${fmtMoney(price)}</strong> bedelle satmak istiyor musun?`, [
+                { text: 'İptal' },
+                { text: 'Sat', cls: 'btn-gold', onClick: () => {
+                  myClub.squad = myClub.squad.filter(x => x.id !== pid);
+                  myClub.budget += price;
+                  G.finances.transfers += price;
+                  autoSave();
+                  showToast(`${p.name} satıldı (+${fmtMoney(price)})`);
+                  render();
+                }}
+              ]);
+            };
+          });
+        }
+      }
+
+      /* --- STADIUM & FACILITIES SCREEN --- */
+      function viewStadium() {
+        const club = G.clubs[G.myClubId];
+        const facs = [
+          { key: 'stadium', name: 'Tribün Genişletme', desc: '+4.500 kapasite ve daha yüksek bilet geliri', baseCost: 5000000 },
+          { key: 'training', name: 'Antrenman Tesisi', desc: 'Daha hızlı oyuncu gelişimi ve kondisyon', baseCost: 3500000 },
+          { key: 'academy', name: 'Altyapı Akademisi', desc: 'Sezon sonlarında daha güçlü genç yetenekler', baseCost: 3000000 },
+          { key: 'medical', name: 'Sağlık Merkezi', desc: 'Sakatlıkların çok daha hızlı iyileşmesi', baseCost: 2500000 }
+        ];
+
+        const estFill = Math.round(clamp(1.22 - (G.ticketPrice - 20) * 0.0085, 0.35, 1.0) * (0.55 + (G.popularity / 100) * 0.45) * 100);
+        const estRev = Math.round(club.capacity * (estFill / 100) * G.ticketPrice);
+
+        return `
+          <div class="card">
+            <div class="card-title">
+              <span>${club.stadium}</span>
+              <span class="tabular">${club.capacity.toLocaleString('tr-TR')} Koltuk</span>
+            </div>
+            ${stadiumSVG(G.facilities.stadium)}
+            <div style="margin-top:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+                <span>Bilet Fiyatı: €${G.ticketPrice}</span>
+                <span style="color:var(--accent);">Tahmini Gelir: ${fmtMoney(estRev)} (%${estFill})</span>
+              </div>
+              <input type="range" id="ticket-slider" min="15" max="90" value="${G.ticketPrice}" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Tesis Yükseltmeleri</span><span class="tabular">${fmtMoney(club.budget)}</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${facs.map(f => {
+                const lvl = G.facilities[f.key];
+                const cost = f.baseCost * lvl;
+                return `
+                  <div class="player-row" style="cursor:default;">
+                    <div>
+                      <div style="font-weight:800;font-size:13.5px;">${f.name} <span class="pill">Sv. ${lvl}/5</span></div>
+                      <div style="font-size:11.5px;color:var(--text-muted);">${f.desc}</div>
+                    </div>
+                    ${lvl >= 5 ? '<span class="pill" style="color:var(--accent);">MAX</span>' :
+                      `<button class="btn btn-sm btn-primary" data-upg="${f.key}|${cost}">${fmtMoney(cost)}</button>`}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function bindStadium() {
+        const club = G.clubs[G.myClubId];
+        document.getElementById('ticket-slider').oninput = (e) => {
+          G.ticketPrice = parseInt(e.target.value, 10);
+          render();
+        };
+        document.querySelectorAll('[data-upg]').forEach(btn => {
+          btn.onclick = () => {
+            const [key, costStr] = btn.dataset.upg.split('|');
+            const cost = parseInt(costStr, 10);
+            if (club.budget < cost) { showToast('Yetersiz bütçe!'); return; }
+            club.budget -= cost;
+            G.facilities[key]++;
+            if (key === 'stadium') club.capacity += 4500;
+            autoSave();
+            showToast('Tesis başarıyla yükseltildi!');
+            render();
+          };
+        });
+      }
+
+      /* --- TRAINING & FINANCE SCREEN --- */
+      function viewFinance() {
+        const club = G.clubs[G.myClubId];
+        const f = G.finances;
+        return `
+          <div class="card">
+            <div class="card-title"><span>Haftalık Antrenman Programı</span></div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${TRAININGS.map(t => `
+                <button class="player-row ${G.training === t.id ? 'selected' : ''}" data-tr="${t.id}" style="width:100%;text-align:left;color:var(--text-main);">
+                  <div>
+                    <div style="font-weight:800;font-size:13.5px;">${t.name}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted);">${t.desc}</div>
+                  </div>
+                  ${G.training === t.id ? '<span class="pill" style="background:var(--accent);color:#fff;">AKTİF</span>' : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Sponsorluk Anlaşması</span><span>Popülarite: %${G.popularity}</span></div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${SPONSORS.map(s => {
+                const locked = G.popularity < s.minPop;
+                const active = G.sponsorId === s.id;
+                return `
+                  <div class="player-row" style="cursor:default;opacity:${locked ? 0.55 : 1};">
+                    <div>
+                      <div style="font-weight:800;font-size:13.5px;">${s.name}</div>
+                      <div style="font-size:11.5px;color:var(--text-muted);">Haftalık ${fmtMoney(s.weekly)} • Min Popülarite %${s.minPop}</div>
+                    </div>
+                    ${active ? '<span class="pill" style="background:var(--accent);color:#fff;">AKTİF</span>' :
+                      `<button class="btn btn-sm btn-primary" data-sp="${s.id}" ${locked ? 'disabled' : ''}>İmzala</button>`}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Sezon Finans Özeti</span></div>
+            <div class="stats-grid tabular">
+              <div class="stat-box"><span class="stat-label">Bilet Geliri</span><span class="stat-val" style="color:var(--accent);">+${fmtMoney(f.tickets)}</span></div>
+              <div class="stat-box"><span class="stat-label">Yayın & Sponsor</span><span class="stat-val" style="color:var(--accent);">+${fmtMoney(f.tv)}</span></div>
+              <div class="stat-box"><span class="stat-label">Avrupa Ödülü</span><span class="stat-val" style="color:var(--gold);">+${fmtMoney(f.euro)}</span></div>
+              <div class="stat-box"><span class="stat-label">Toplam Maaş</span><span class="stat-val" style="color:var(--danger);">-${fmtMoney(f.wages)}</span></div>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindFinance() {
+        document.querySelectorAll('[data-tr]').forEach(b => {
+          b.onclick = () => { G.training = b.dataset.tr; showToast('Antrenman programı güncellendi.'); render(); };
+        });
+        document.querySelectorAll('[data-sp]').forEach(b => {
+          b.onclick = () => { G.sponsorId = b.dataset.sp; showToast('Yeni sponsorluk imzalandı!'); render(); };
+        });
+      }
+
+      /* --- FIXTURES & TOP SCORERS SCREEN --- */
+      function viewStats() {
+        const club = G.clubs[G.myClubId];
+        const lg = G.leagues[club.leagueId];
+
+        let body = '';
+        if (UI.statsTab === 'fixtures') {
+          const myMatches = lg.fixtures.map((round, idx) => {
+            const m = round.find(x => x.h === G.myClubId || x.a === G.myClubId);
+            return { week: idx + 1, m };
+          });
+          body = `<div style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;">
+            ${myMatches.map(({ week, m }) => `
+              <div class="player-row" style="cursor:default;${week === G.week ? 'border-color:var(--accent);' : ''}">
+                <span class="pill">H${week}</span>
+                <span style="flex:1;font-size:13px;">${G.clubs[m.h].name} - ${G.clubs[m.a].name}</span>
+                <strong class="tabular">${m.hg === null ? '—' : `${m.hg} : ${m.ag}`}</strong>
+              </div>
+            `).join('')}
+          </div>`;
+        } else {
+          const lid = UI.selectedLeagueView || club.leagueId;
+          const scorers = Object.values(G.clubs)
+            .filter(c => c.leagueId === lid)
+            .flatMap(c => c.squad.map(p => ({ p, c })))
+            .sort((a, b) => b.p.goals - a.p.goals || b.p.assists - a.p.assists)
+            .slice(0, 15);
+          body = `
+            <select id="sc-lg" style="margin-bottom:10px;">
+              ${LEAGUES_META.map(l => `<option value="${l.id}" ${l.id === lid ? 'selected' : ''}>${l.flag} ${l.name}</option>`).join('')}
+            </select>
+            <table class="tabular">
+              <thead><tr><th>#</th><th>Oyuncu</th><th>Kulüp</th><th>G</th><th>A</th></tr></thead>
+              <tbody>
+                ${scorers.map(({ p, c }, i) => `
+                  <tr class="${c.id === G.myClubId ? 'my-row' : ''}">
+                    <td>${i + 1}</td><td>${p.name}</td><td>${c.name}</td><td><strong>${p.goals}</strong></td><td>${p.assists}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+
+        return `
+          <div class="card">
+            <div class="card-title"><span>Fikstür & İstatistikler</span></div>
+            <div class="tabs" style="margin-bottom:10px;">
+              <button class="tab-btn ${UI.statsTab === 'fixtures' ? 'active' : ''}" data-stab="fixtures">Sezon Fikstürü</button>
+              <button class="tab-btn ${UI.statsTab === 'scorers' ? 'active' : ''}" data-stab="scorers">Gol Krallığı</button>
+            </div>
+            ${body}
+          </div>
+        `;
+      }
+
+      function bindStats() {
+        document.querySelectorAll('[data-stab]').forEach(b => {
+          b.onclick = () => { UI.statsTab = b.dataset.stab; render(); };
+        });
+        const sel = document.getElementById('sc-lg');
+        if (sel) sel.onchange = (e) => { UI.selectedLeagueView = e.target.value; render(); };
+      }
+
+      /* --- SAVE / LOAD / BACKUP SCREEN --- */
+      function viewSave() {
+        const slots = ['slot1', 'slot2', 'slot3'];
+        return `
+          <div class="card">
+            <div class="card-title"><span>Kayıt & Yükleme Slotları</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${slots.map((k, i) => {
+                const m = getSlotMeta(k);
+                return `
+                  <div class="player-row" style="cursor:default;">
+                    <div>
+                      <div style="font-weight:800;">Slot ${i + 1}</div>
+                      <div style="font-size:11.5px;color:var(--text-muted);">
+                        ${m ? `${m.clubName} • ${m.season} H${m.week} (${m.savedAt})` : 'Boş Kayıt Slotu'}
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button class="btn btn-sm btn-primary" data-sv="${k}">Kaydet</button>
+                      ${m ? `<button class="btn btn-sm" data-ld="${k}">Yükle</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>iPhone / Tarayıcı Yedekleme (JSON)</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="btn-exp" style="flex:1;">📋 Yedeği Kopyala</button>
+              <button class="btn btn-sm" id="btn-imp" style="flex:1;">📥 Yedek Yapıştır</button>
+              <button class="btn btn-sm btn-danger" id="btn-main-menu" style="width:100%;">🏠 Ana Menüye Dön</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindSave() {
+        document.querySelectorAll('[data-sv]').forEach(b => {
+          b.onclick = () => { if (saveToSlot(b.dataset.sv)) { showToast('Oyun kaydedildi!'); render(); } };
+        });
+        document.querySelectorAll('[data-ld]').forEach(b => {
+          b.onclick = () => loadFromSlot(b.dataset.ld);
+        });
+        document.getElementById('btn-exp').onclick = () => {
+          const ta = document.createElement('textarea');
+          ta.value = JSON.stringify(G);
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Kariyer yedeği panoya kopyalandı!');
+        };
+        document.getElementById('btn-imp').onclick = () => {
+          showModal('Yedek Geri Yükle', `<textarea id="imp-ta" rows="5" style="width:100%;background:var(--bg-card-2);color:var(--text-main);border:1px solid var(--border-color);border-radius:8px;padding:8px;" placeholder="Kopyaladığın JSON yedeğini buraya yapıştır..."></textarea>`, [
+            { text: 'İptal' },
+            { text: 'Yükle', cls: 'btn-primary', onClick: () => {
+              try {
+                const parsed = JSON.parse(document.getElementById('imp-ta').value);
+                if (parsed && parsed.clubs && parsed.myClubId) {
+                  G = parsed;
+                  autoSave();
+                  UI.screen = 'hub';
+                  render();
+                  showToast('Yedek başarıyla geri yüklendi!');
+                } else showToast('Geçersiz yedek verisi.');
+              } catch (e) { showToast('JSON formatı hatalı.'); }
+            }}
+          ]);
+        };
+        document.getElementById('btn-main-menu').onclick = () => {
+          UI.screen = 'intro';
+          document.body.classList.add('on-intro');
+          render();
+        };
+      }
+
+      /* --- LIVE MATCHDAY SCREEN --- */
+      function renderMatchScreen() {
+        const M = UI.match;
+        if (!M) return;
+        const myClub = G.clubs[G.myClubId];
+        const app = document.getElementById('app');
+
+        app.innerHTML = `
+          <div class="screen">
+            <div class="scoreboard">
+              <div class="clock-pill tabular">${M.finished ? 'MAÇ SONU' : `${M.minute}'`}</div>
+              <div class="matchup-row" style="margin:4px 0;">
+                <div class="matchup-team">
+                  ${crestSVG(M.hClub.c1, M.hClub.c2, 38)}
+                  <div class="matchup-team-name" style="color:#fff;">${M.hClub.name}</div>
+                </div>
+                <div class="score-digits tabular">${M.hg} - ${M.ag}</div>
+                <div class="matchup-team">
+                  ${crestSVG(M.aClub.c1, M.aClub.c2, 38)}
+                  <div class="matchup-team-name" style="color:#fff;">${M.aClub.name}</div>
+                </div>
+              </div>
+              <div class="momentum-bar">
+                <div style="width:${M.poss}%;background:#10b981;transition:width 0.3s;"></div>
+                <div style="width:${100 - M.poss}%;background:#38bdf8;transition:width 0.3s;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#cbd5e1;" class="tabular">
+                <span>Topla Oynama %${M.poss}</span>
+                <span>Şut: ${M.hShots} (${M.hOn}) - ${M.aShots} (${M.aOn})</span>
+                <span>%${100 - M.poss}</span>
+              </div>
+            </div>
+
+            ${!M.finished ? `
+              <div class="card">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                  <button class="btn btn-sm ${M.speed === 1 ? 'btn-primary' : ''}" data-spd="1" style="flex:1;">1x</button>
+                  <button class="btn btn-sm ${M.speed === 2 ? 'btn-primary' : ''}" data-spd="2" style="flex:1;">2x</button>
+                  <button class="btn btn-sm ${M.speed === 4 ? 'btn-primary' : ''}" data-spd="4" style="flex:1;">4x</button>
+                  <button class="btn btn-sm btn-gold" id="btn-instant" style="flex:1.4;">⚡ Direkt Sonuç</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <select id="live-ment">
+                    ${MENTALITIES.map(m => `<option value="${m.id}" ${m.id === myClub.mentality ? 'selected' : ''}>Taktik: ${m.label}</option>`).join('')}
+                  </select>
+                  <button class="btn btn-sm" id="btn-live-sub" ${M.subsUsed >= 5 ? 'disabled' : ''}>🔄 Değişiklik (${M.subsUsed}/5)</button>
+                </div>
+              </div>
+            ` : `
+              <div class="card">
+                <div class="card-title"><span>Maç Sonu Raporu</span></div>
+                ${M.isHome ? `<div style="font-size:13px;margin-bottom:8px;">🏟️ Seyirci: <strong>${M.attendance.toLocaleString('tr-TR')}</strong> • Bilet Geliri: <strong style="color:var(--accent);">+${fmtMoney(M.ticketRev)}</strong></div>` : ''}
+                <button class="btn btn-primary btn-block" id="btn-match-done">Devam Et → Kontrol Merkezi</button>
+              </div>
+            `}
+
+            <div class="card">
+              <div class="card-title"><span>Canlı Maç Anlatımı</span></div>
+              <div class="commentary-box">
+                ${M.log.map(item => `<div class="comm-item ${item.cls}"><strong class="tabular">${item.min}'</strong> ${item.text}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (!M.finished) {
+          document.querySelectorAll('[data-spd]').forEach(b => {
+            b.onclick = () => { M.speed = parseInt(b.dataset.spd, 10); runMatchLoop(); renderMatchScreen(); };
+          });
+          document.getElementById('btn-instant').onclick = () => {
+            clearInterval(M.timer);
+            while (!M.finished && M.minute < 90) stepMatchMinute();
+          };
+          document.getElementById('live-ment').onchange = (e) => { myClub.mentality = e.target.value; };
+          document.getElementById('btn-live-sub').onclick = openLiveSubModal;
+        } else {
+          document.getElementById('btn-match-done').onclick = () => {
+            UI.match = null;
+            UI.screen = 'hub';
+            render();
+            window.scrollTo(0, 0);
+          };
+        }
+      }
+
+      function openLiveSubModal() {
+        const M = UI.match;
+        M.paused = true;
+        const club = G.clubs[G.myClubId];
+        const xi = club.squad.slice(0, 11);
+        const bench = club.squad.slice(11).filter(p => p.injury === 0 && p.susp === 0);
+
+        showModal('Oyuncu Değişikliği', `
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="stat-label">Çıkacak Oyuncu (İlk 11)</label>
+              <select id="sub-out">
+                ${xi.map((p, i) => `<option value="${i}">[${p.pos}] ${p.name} (Güç ${p.ovr} • %${p.stamina})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="stat-label">Girecek Oyuncu (Yedek)</label>
+              <select id="sub-in">
+                ${bench.map(p => `<option value="${club.squad.indexOf(p)}">[${p.pos}] ${p.name} (Güç ${p.ovr} • %${p.stamina})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `, [
+          { text: 'İptal', onClick: () => { M.paused = false; } },
+          { text: 'Değiştir', cls: 'btn-primary', onClick: () => {
+            const outIdx = parseInt(document.getElementById('sub-out').value, 10);
+            const inIdx = parseInt(document.getElementById('sub-in').value, 10);
+            if (!isNaN(outIdx) && !isNaN(inIdx)) {
+              const outP = club.squad[outIdx];
+              const inP = club.squad[inIdx];
+              club.squad[outIdx] = inP;
+              club.squad[inIdx] = outP;
+              M.subsUsed++;
+              M.log.unshift({ min: M.minute, text: `🔄 Değişiklik: ${outP.name} çıktı, ${inP.name} oyuna girdi.`, cls: '' });
+            }
+            M.paused = false;
+            renderMatchScreen();
+          }}
+        ]);
+      }
+
+      // Initialize app on load
+      window.onload = function () {
+        render();
+      };
+    })();
+  </script>
+</body>
+</html>
