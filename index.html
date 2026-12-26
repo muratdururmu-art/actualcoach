@@ -1305,11 +1305,17 @@
             </div>
           </div>
         `;
+        const backdrop = root.querySelector('#modal-bg');
         buttons.forEach((b, i) => {
           const el = root.querySelector(`[data-mbtn="${i}"]`);
           if (el) el.addEventListener('click', () => {
-            if (b.close !== false) root.innerHTML = '';
-            if (b.onClick) b.onClick();
+            try {
+              if (b.onClick) b.onClick();
+            } finally {
+              if (b.close !== false && backdrop && root.contains(backdrop)) {
+                backdrop.remove();
+              }
+            }
           });
         });
       }
@@ -1901,7 +1907,7 @@
         if (M.minute >= 90) {
           finishLiveMatch();
         } else {
-          renderMatchScreen();
+          updateMatchDynamicUI();
         }
       }
 
@@ -3030,6 +3036,33 @@
       }
 
       /* --- LIVE MATCHDAY SCREEN --- */
+      function updateMatchDynamicUI() {
+        const M = UI.match;
+        if (!M) return;
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('m-clock', M.finished ? 'MAÇ SONU' : `${M.minute}'`);
+        setTxt('m-score', `${M.hg} - ${M.ag}`);
+        setTxt('m-poss-lbl-h', `Topla Oynama %${M.poss}`);
+        setTxt('m-shots', `Şut: ${M.hShots} (${M.hOn}) - ${M.aShots} (${M.aOn})`);
+        setTxt('m-poss-lbl-a', `%${100 - M.poss}`);
+
+        const ph = document.getElementById('m-poss-h');
+        const pa = document.getElementById('m-poss-a');
+        if (ph) ph.style.width = `${M.poss}%`;
+        if (pa) pa.style.width = `${100 - M.poss}%`;
+
+        const subBtn = document.getElementById('btn-live-sub');
+        if (subBtn) {
+          subBtn.textContent = `🔄 Değişiklik (${M.subsUsed}/5)`;
+          subBtn.disabled = M.subsUsed >= 5;
+        }
+
+        const comm = document.getElementById('m-comm');
+        if (comm) {
+          comm.innerHTML = M.log.map(item => `<div class="comm-item ${item.cls}"><strong class="tabular">${item.min}'</strong> ${item.text}</div>`).join('');
+        }
+      }
+
       function renderMatchScreen() {
         const M = UI.match;
         if (!M) return;
@@ -3039,26 +3072,26 @@
         app.innerHTML = `
           <div class="screen">
             <div class="scoreboard">
-              <div class="clock-pill tabular">${M.finished ? 'MAÇ SONU' : `${M.minute}'`}</div>
+              <div class="clock-pill tabular" id="m-clock">${M.finished ? 'MAÇ SONU' : `${M.minute}'`}</div>
               <div class="matchup-row" style="margin:4px 0;">
                 <div class="matchup-team">
                   ${crestSVG(M.hClub.c1, M.hClub.c2, 38)}
                   <div class="matchup-team-name" style="color:#fff;">${M.hClub.name}</div>
                 </div>
-                <div class="score-digits tabular">${M.hg} - ${M.ag}</div>
+                <div class="score-digits tabular" id="m-score">${M.hg} - ${M.ag}</div>
                 <div class="matchup-team">
                   ${crestSVG(M.aClub.c1, M.aClub.c2, 38)}
                   <div class="matchup-team-name" style="color:#fff;">${M.aClub.name}</div>
                 </div>
               </div>
               <div class="momentum-bar">
-                <div style="width:${M.poss}%;background:#10b981;transition:width 0.3s;"></div>
-                <div style="width:${100 - M.poss}%;background:#38bdf8;transition:width 0.3s;"></div>
+                <div id="m-poss-h" style="width:${M.poss}%;background:#10b981;transition:width 0.3s;"></div>
+                <div id="m-poss-a" style="width:${100 - M.poss}%;background:#38bdf8;transition:width 0.3s;"></div>
               </div>
               <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#cbd5e1;" class="tabular">
-                <span>Topla Oynama %${M.poss}</span>
-                <span>Şut: ${M.hShots} (${M.hOn}) - ${M.aShots} (${M.aOn})</span>
-                <span>%${100 - M.poss}</span>
+                <span id="m-poss-lbl-h">Topla Oynama %${M.poss}</span>
+                <span id="m-shots">Şut: ${M.hShots} (${M.hOn}) - ${M.aShots} (${M.aOn})</span>
+                <span id="m-poss-lbl-a">%${100 - M.poss}</span>
               </div>
             </div>
 
@@ -3087,7 +3120,7 @@
 
             <div class="card">
               <div class="card-title"><span>Canlı Maç Anlatımı</span></div>
-              <div class="commentary-box">
+              <div class="commentary-box" id="m-comm">
                 ${M.log.map(item => `<div class="comm-item ${item.cls}"><strong class="tabular">${item.min}'</strong> ${item.text}</div>`).join('')}
               </div>
             </div>
@@ -3096,13 +3129,20 @@
 
         if (!M.finished) {
           document.querySelectorAll('[data-spd]').forEach(b => {
-            b.onclick = () => { M.speed = parseInt(b.dataset.spd, 10); runMatchLoop(); renderMatchScreen(); };
+            b.onclick = () => {
+              M.speed = parseInt(b.dataset.spd, 10);
+              document.querySelectorAll('[data-spd]').forEach(x => x.classList.toggle('btn-primary', x === b));
+              runMatchLoop();
+            };
           });
           document.getElementById('btn-instant').onclick = () => {
             clearInterval(M.timer);
             while (!M.finished && M.minute < 90) stepMatchMinute();
           };
-          document.getElementById('live-ment').onchange = (e) => { myClub.mentality = e.target.value; };
+          document.getElementById('live-ment').onchange = (e) => {
+            myClub.mentality = e.target.value;
+            showToast('Oyun anlayışı güncellendi!');
+          };
           document.getElementById('btn-live-sub').onclick = openLiveSubModal;
         } else {
           document.getElementById('btn-match-done').onclick = () => {
@@ -3120,6 +3160,12 @@
         const club = G.clubs[G.myClubId];
         const xi = club.squad.slice(0, 11);
         const bench = club.squad.slice(11).filter(p => p.injury === 0 && p.susp === 0);
+
+        if (bench.length === 0) {
+          M.paused = false;
+          showToast('Yedek kulübesinde müsait oyuncu yok!');
+          return;
+        }
 
         showModal('Oyuncu Değişikliği', `
           <div style="display:flex;flex-direction:column;gap:10px;">
@@ -3139,18 +3185,23 @@
         `, [
           { text: 'İptal', onClick: () => { M.paused = false; } },
           { text: 'Değiştir', cls: 'btn-primary', onClick: () => {
-            const outIdx = parseInt(document.getElementById('sub-out').value, 10);
-            const inIdx = parseInt(document.getElementById('sub-in').value, 10);
-            if (!isNaN(outIdx) && !isNaN(inIdx)) {
-              const outP = club.squad[outIdx];
-              const inP = club.squad[inIdx];
-              club.squad[outIdx] = inP;
-              club.squad[inIdx] = outP;
-              M.subsUsed++;
-              M.log.unshift({ min: M.minute, text: `🔄 Değişiklik: ${outP.name} çıktı, ${inP.name} oyuna girdi.`, cls: '' });
+            try {
+              const outEl = document.getElementById('sub-out');
+              const inEl = document.getElementById('sub-in');
+              const outIdx = outEl ? parseInt(outEl.value, 10) : NaN;
+              const inIdx = inEl ? parseInt(inEl.value, 10) : NaN;
+              if (!isNaN(outIdx) && !isNaN(inIdx)) {
+                const outP = club.squad[outIdx];
+                const inP = club.squad[inIdx];
+                club.squad[outIdx] = inP;
+                club.squad[inIdx] = outP;
+                M.subsUsed++;
+                M.log.unshift({ min: M.minute, text: `🔄 Değişiklik: ${outP.name} çıktı, ${inP.name} oyuna girdi.`, cls: '' });
+              }
+            } finally {
+              M.paused = false;
+              updateMatchDynamicUI();
             }
-            M.paused = false;
-            renderMatchScreen();
           }}
         ]);
       }
