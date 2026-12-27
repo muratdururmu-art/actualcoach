@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <title>ActualCoach: European Manager</title>
 <style>
 :root {
@@ -39,16 +42,23 @@ body.retro {
 }
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
-  margin: 0; padding: 0; width: 100%; min-height: 100%;
+  margin: 0; padding: 0; width: 100%; height: 100%; min-height: 100dvh;
   background: var(--bg); color: var(--text); font-family: var(--font);
-  font-size: 14px; line-height: 1.4; overflow-x: hidden;
+  font-size: 15px; line-height: 1.45; overflow-x: hidden;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
-#app { max-width: 960px; margin: 0 auto; padding: 10px 10px 78px; min-height: 100vh; }
+#app {
+  width: 100%; max-width: 100%; min-height: 100dvh;
+  margin: 0; padding: 12px 12px calc(82px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column;
+}
 .card {
   background: var(--card); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
+  border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+}
+.card-fill {
+  flex: 1; display: flex; flex-direction: column; min-height: 0;
 }
 body.retro .card {
   border-top: 2px solid #fff; border-left: 2px solid #fff;
@@ -57,7 +67,7 @@ body.retro .card {
 .topbar {
   position: sticky; top: 0; z-index: 40;
   background: var(--surface); border-bottom: 1px solid var(--border);
-  padding: 8px 10px; margin: -10px -10px 10px;
+  padding: 10px 14px; margin: -12px -12px 12px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .bottomnav {
@@ -180,9 +190,17 @@ tr.zone-rel td:first-child { border-left: 3px solid #ef4444; }
   box-shadow: 0 6px 20px rgba(0,0,0,0.45); max-width: 92vw; text-align: center;
 }
 .log-box {
-  max-height: 270px; min-height: 150px; overflow-y: auto; background: var(--surface);
-  border: 1px solid var(--border); border-radius: var(--radius); padding: 8px;
-  font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+  flex: 1; min-height: 260px; max-height: none; overflow-y: auto; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 10px;
+  font-size: 13px; display: flex; flex-direction: column; gap: 6px;
+}
+@media (min-width: 768px) {
+  #app { padding: 14px 20px 88px; }
+  .topbar { margin: -14px -20px 14px; padding: 12px 20px; }
+  .club-pick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .club-pick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
@@ -204,7 +222,7 @@ function showFatalError(msg, line) {
   el.innerHTML = '<div style="background:#7f1d1d;color:#fff;padding:16px;border-radius:12px;margin:16px;font-family:sans-serif;">' +
     '<h3 style="margin:0 0 8px;">⚠️ Beklenmeyen Bir Hata Oluştu</h3>' +
     '<div style="font-size:13px;margin-bottom:12px;word-break:break-word;">' + String(msg || 'Bilinmeyen hata') + (line ? ' (Satır: ' + line + ')' : '') + '</div>' +
-    '<button onclick="try{localStorage.removeItem(\'ac_em_v7_saves\');}catch(e){}location.reload();" style="background:#fff;color:#7f1d1d;border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer;">Kaydı Sıfırla ve Yeniden Başlat</button>' +
+    '<button onclick="try{localStorage.removeItem(\'ac_em_v8_saves\');}catch(e){}location.reload();" style="background:#fff;color:#7f1d1d;border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer;">Kaydı Sıfırla ve Yeniden Başlat</button>' +
     '</div>';
 }
 window.onerror = function(msg, src, line) { showFatalError(msg, line); return false; };
@@ -215,7 +233,8 @@ window.onunhandledrejection = function(ev) { showFatalError(ev && ev.reason ? (e
 (function() {
 'use strict';
 
-const SAVE_KEY = 'ac_em_v7_saves';
+const SAVE_KEY = 'ac_em_v8_saves';
+const LEGACY_SAVE_KEY = 'ac_em_v7_saves';
 const CUP_WEEKS = [8, 16, 24, 31];
 const EURO_LEAGUE_WEEKS = [3, 6, 9, 12, 15, 18];
 const EURO_KO_WEEKS = [22, 26, 29, 32];
@@ -459,11 +478,27 @@ const FORMATIONS = {
   '5-3-2': { GK: 1, DEF: 5, MID: 3, FWD: 2 }
 };
 
-const SPONSORS = [
-  { id: 'sp1', name: 'EuroFly Havayolları', base: 4500000, winBonus: 180000 },
-  { id: 'sp2', name: 'NovaTech Enerji', base: 3200000, winBonus: 260000 },
-  { id: 'sp3', name: 'Apex Global Bank', base: 5800000, winBonus: 90000 }
+const SPONSOR_TEMPLATES = [
+  { id: 'sp1', name: 'EuroFly Havayolları', sector: 'Havacılık', baseMult: 1.0, winMult: 1.0, titleMult: 1.0, years: 2 },
+  { id: 'sp2', name: 'NovaTech Enerji', sector: 'Enerji & Teknoloji', baseMult: 0.78, winMult: 1.55, titleMult: 1.45, years: 1 },
+  { id: 'sp3', name: 'Apex Global Bank', sector: 'Finans & Bankacılık', baseMult: 1.22, winMult: 0.55, titleMult: 0.75, years: 3 },
+  { id: 'sp4', name: 'Veloce Otomotiv', sector: 'Otomotiv', baseMult: 0.94, winMult: 1.15, titleMult: 1.2, years: 2 }
 ];
+
+function generateSponsorOffers(club) {
+  const lgMult = { en: 1.55, es: 1.35, de: 1.25, it: 1.15, fr: 1.1, tr: 0.85 }[club.leagueId] || 1.0;
+  const ovrFactor = Math.pow(Math.max(1, club.baseOvr - 62), 1.45) * 140000 * lgMult;
+  return SPONSOR_TEMPLATES.map(t => ({
+    id: t.id + '_' + rand(100, 999),
+    name: t.name,
+    sector: t.sector,
+    base: Math.max(1500000, Math.round((ovrFactor * t.baseMult) / 100000) * 100000),
+    winBonus: Math.max(50000, Math.round((ovrFactor * 0.032 * t.winMult) / 10000) * 10000),
+    titleBonus: Math.max(500000, Math.round((ovrFactor * 0.35 * t.titleMult) / 100000) * 100000),
+    years: t.years,
+    yearsLeft: t.years
+  }));
+}
 
 // 4. STATE & HELPERS
 let G = null;
@@ -476,6 +511,7 @@ const UI = {
   euroSub: 'auto',
   transferTab: 'market',
   clubTab: 'overview',
+  jobLeague: 'tr',
   selectedClubPick: 'gs',
   selectedLeaguePick: 'tr',
   swapIdx: null,
@@ -725,14 +761,20 @@ function createNewCareer(clubId) {
     },
     staff: { assistant: 1, fitness: 1, gk: 1, doctor: 1 },
     training: 'balanced',
-    sponsor: SPONSORS[0],
+    sponsor: null,
+    sponsorOffers: generateSponsorOffers(myClub),
+    sponsorBonusEarned: 0,
     boardConf: 75,
+    managerRep: clamp(myClub.baseOvr - 18, 48, 80),
+    unemployed: false,
+    jobOffers: [],
+    careerHistory: [{ clubId, clubName: myClub.name, startSeason: 2026, endSeason: null, w: 0, d: 0, l: 0, trophies: 0, status: 'Aktif' }],
     objective: calcBoardObjective(clubId, clubs, leagues),
     autoSub: true,
     watchlist: [],
     incomingOffers: [],
     youthCandidates: generateYouthBatch(myClub.leagueId, 1),
-    news: ['📣 ' + myClub.name + ' teknik direktörlüğüne hoş geldin! 2026/27 sezonu başlıyor.'],
+    news: ['📣 ' + myClub.name + ' teknik direktörlüğüne hoş geldin! 2026/27 sezonu başlıyor. Kulüp → Tesisler ekranından forma sponsorunu seçebilirsin!'],
     museum: { trophies: [], champions: [], topScorers: [], recordTransfer: null }
   };
   UI.selectedLeague = myClub.leagueId;
@@ -753,9 +795,28 @@ function calcBoardObjective(clubId, clubs, leagues) {
 }
 
 // 6. SAVE / LOAD
+function ensureStateFields() {
+  if (!G) return;
+  const mc = G.clubs[G.myClubId];
+  if (!Array.isArray(G.sponsorOffers)) G.sponsorOffers = mc ? generateSponsorOffers(mc) : [];
+  if (typeof G.sponsorBonusEarned !== 'number') G.sponsorBonusEarned = 0;
+  if (G.sponsor && typeof G.sponsor.yearsLeft !== 'number') {
+    G.sponsor.yearsLeft = 1;
+    G.sponsor.years = 1;
+    G.sponsor.titleBonus = G.sponsor.titleBonus || 1500000;
+    G.sponsor.sector = G.sponsor.sector || 'Global Partner';
+  }
+  if (typeof G.managerRep !== 'number') G.managerRep = mc ? clamp(mc.baseOvr - 18, 48, 80) : 60;
+  if (typeof G.unemployed !== 'boolean') G.unemployed = false;
+  if (!Array.isArray(G.jobOffers)) G.jobOffers = [];
+  if (!Array.isArray(G.careerHistory) || !G.careerHistory.length) {
+    G.careerHistory = mc ? [{ clubId: G.myClubId, clubName: mc.name, startSeason: G.season, endSeason: null, w: 0, d: 0, l: 0, trophies: 0, status: 'Aktif' }] : [];
+  }
+}
 function getAllSaves() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    let raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) raw = localStorage.getItem(LEGACY_SAVE_KEY);
     if (!raw) return [null, null, null];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [null, null, null];
@@ -765,7 +826,8 @@ function saveSlot(idx) {
   if (!G) return;
   try {
     const saves = getAllSaves();
-    saves[idx] = { savedAt: Date.now(), clubName: G.clubs[G.myClubId].name, season: G.season, week: G.week, data: G };
+    const label = G.unemployed ? 'İş Merkezi (Boşta)' : G.clubs[G.myClubId].name;
+    saves[idx] = { savedAt: Date.now(), clubName: label, season: G.season, week: G.week, data: G };
     localStorage.setItem(SAVE_KEY, JSON.stringify(saves));
   } catch (e) {}
 }
@@ -778,6 +840,7 @@ function loadSlot(idx) {
       return;
     }
     G = s.data;
+    ensureStateFields();
     UI.selectedLeague = G.clubs[G.myClubId].leagueId;
     UI.screen = 'game';
     UI.tab = 'home';
@@ -981,60 +1044,144 @@ function advanceWeekBackground() {
   const recBase = 12 + G.staff.fitness * 2 + (G.training === 'recovery' ? 8 : 0);
   const docBoost = G.staff.doctor >= 3 ? 2 : 1;
   Object.values(G.players).forEach(p => {
-    p.stamina = Math.min(100, p.stamina + (p.clubId === G.myClubId ? recBase : 14));
-    if (p.injured > 0) p.injured = Math.max(0, p.injured - (p.clubId === G.myClubId ? docBoost : 1));
+    p.stamina = Math.min(100, p.stamina + (!G.unemployed && p.clubId === G.myClubId ? recBase : 14));
+    if (p.injured > 0) p.injured = Math.max(0, p.injured - (!G.unemployed && p.clubId === G.myClubId ? docBoost : 1));
     if (p.suspended > 0) p.suspended = Math.max(0, p.suspended - 1);
   });
 
-  const weeklyWages = mc.squad.reduce((s, id) => s + (G.players[id] ? G.players[id].wage : 0), 0);
-  const ticketInc = Math.round(mc.cap * 12);
-  mc.budget += (ticketInc - weeklyWages);
+  if (!G.unemployed) {
+    const weeklyWages = mc.squad.reduce((s, id) => s + (G.players[id] ? G.players[id].wage : 0), 0);
+    const ticketInc = Math.round(mc.cap * 12);
+    mc.budget += (ticketInc - weeklyWages);
 
-  // Generate incoming AI transfer offers during open windows
-  const tw = getTransferWindowStatus(G.week);
-  if (tw.open && Math.random() < (tw.deadline ? 0.75 : 0.4) && G.incomingOffers.length < 3) {
-    const listedP = mc.squad.map(id => G.players[id]).filter(p => p && !p.loanFrom && p.listed);
-    const sellable = listedP.length ? listedP : mc.squad.map(id => G.players[id]).filter(p => p && !p.loanFrom);
-    if (sellable.length) {
-      const target = sellable[rand(0, sellable.length - 1)];
-      const buyers = Object.values(G.clubs).filter(c => c.id !== G.myClubId && c.budget >= target.value * 0.85 && !(RIVALS[G.myClubId] || []).includes(c.id));
-      if (buyers.length) {
-        const buyer = buyers[rand(0, buyers.length - 1)];
-        const mult = target.listed ? (0.85 + Math.random() * 0.2) : (0.95 + Math.random() * 0.28);
-        const amt = Math.round(target.value * mult / 100000) * 100000;
-        G.incomingOffers.push({ id: 'of' + Date.now() + rand(1, 99), playerId: target.id, buyerId: buyer.id, amount: amt });
-        G.news.unshift('📩 ' + buyer.name + ', ' + target.name + ' için ' + fmtMoney(amt) + ' teklif yaptı!');
+    // Generate incoming AI transfer offers during open windows
+    const tw = getTransferWindowStatus(G.week);
+    if (tw.open && Math.random() < (tw.deadline ? 0.75 : 0.4) && G.incomingOffers.length < 3) {
+      const listedP = mc.squad.map(id => G.players[id]).filter(p => p && !p.loanFrom && p.listed);
+      const sellable = listedP.length ? listedP : mc.squad.map(id => G.players[id]).filter(p => p && !p.loanFrom);
+      if (sellable.length) {
+        const target = sellable[rand(0, sellable.length - 1)];
+        const buyers = Object.values(G.clubs).filter(c => c.id !== G.myClubId && c.budget >= target.value * 0.85 && !(RIVALS[G.myClubId] || []).includes(c.id));
+        if (buyers.length) {
+          const buyer = buyers[rand(0, buyers.length - 1)];
+          const mult = target.listed ? (0.85 + Math.random() * 0.2) : (0.95 + Math.random() * 0.28);
+          const amt = Math.round(target.value * mult / 100000) * 100000;
+          G.incomingOffers.push({ id: 'of' + Date.now() + rand(1, 99), playerId: target.id, buyerId: buyer.id, amount: amt });
+          G.news.unshift('📩 ' + buyer.name + ', ' + target.name + ' için ' + fmtMoney(amt) + ' teklif yaptı!');
+        }
       }
     }
+
+    // Periodic unsolicited job offers from other clubs if manager reputation is strong
+    if (G.week % 5 === 0 && G.managerRep >= 60 && G.jobOffers.length < 3 && Math.random() < 0.45) {
+      const maxOvr = Math.min(89, G.managerRep + 18);
+      const minOvr = Math.max(68, G.managerRep + 2);
+      const suitors = Object.values(G.clubs).filter(c => c.id !== G.myClubId && c.baseOvr >= minOvr && c.baseOvr <= maxOvr && !G.jobOffers.some(j => j.clubId === c.id));
+      if (suitors.length) {
+        const sc = suitors[rand(0, suitors.length - 1)];
+        G.jobOffers.unshift({ id: 'job' + Date.now(), clubId: sc.id, target: calcBoardObjective(sc.id, G.clubs, G.leagues).label });
+        G.news.unshift('💼 ' + sc.name + ' yönetimi sana teknik direktörlük teklif etti! (Kulüp → Yönetim)');
+      }
+    }
+  } else {
+    G.jobOffers = generateJobOffers();
   }
 
   G.week++;
   saveSlot(0);
-  if (G.boardConf <= 15) triggerSackingModal();
+  if (!G.unemployed && G.boardConf < 15) handleSacking();
 }
 
-function triggerSackingModal() {
+function generateJobOffers() {
+  const maxOvr = Math.min(88, G.managerRep + 14);
+  const minOvr = Math.max(66, G.managerRep - 12);
+  const pool = Object.values(G.clubs)
+    .filter(c => c.id !== G.myClubId && c.baseOvr >= minOvr && c.baseOvr <= maxOvr)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 4);
+  return pool.map(c => ({ id: 'job_' + c.id + '_' + rand(10, 99), clubId: c.id, target: calcBoardObjective(c.id, G.clubs, G.leagues).label }));
+}
+
+function getClubRankInLeague(cid) {
+  const c = G.clubs[cid];
+  const lg = G.leagues[c.leagueId];
+  const sorted = [...lg.clubIds].sort((a, b) => {
+    const sa = G.clubs[a].stats, sb = G.clubs[b].stats;
+    return (sb.pts - sa.pts) || ((sb.gf - sb.ga) - (sa.gf - sa.ga)) || (sb.gf - sa.gf);
+  });
+  return sorted.indexOf(cid) + 1;
+}
+
+function closeCurrentTenure(reason) {
+  if (G.careerHistory && G.careerHistory.length && G.careerHistory[0].status === 'Aktif') {
+    G.careerHistory[0].status = reason;
+    G.careerHistory[0].endSeason = G.season;
+  }
+}
+
+function handleSacking() {
   const mc = G.clubs[G.myClubId];
-  const candidates = Object.values(G.clubs).filter(c => c.id !== G.myClubId && c.baseOvr <= mc.baseOvr).sort(() => Math.random() - 0.5).slice(0, 3);
+  closeCurrentTenure('Kovuldu');
+  G.managerRep = clamp(G.managerRep - 8, 35, 99);
+  G.unemployed = true;
+  G.jobOffers = generateJobOffers();
+  G.news.unshift('🚨 ' + mc.name + ' yönetimi kötü gidişat nedeniyle görevine son verdi. İş Merkezi\'nden yeni kulüp seçebilirsin.');
+  saveSlot(0);
+  render();
   openModal(
     '<h3 style="margin:0 0 6px;color:var(--danger);">🚨 Görevden Alındın!</h3>' +
-    '<div class="small" style="margin-bottom:10px;"><strong>' + mc.name + '</strong> yönetimi kötü gidişat nedeniyle sözleşmeni feshetti. Kariyerine devam etmek için yeni kulübünü seç:</div>' +
-    '<div style="display:flex;flex-direction:column;gap:7px;">' +
-      candidates.map(c => '<button class="btn btn-primary" onclick="window._switchClub(\'' + c.id + '\')">' + c.name + ' (OVR ' + c.baseOvr + ' • ' + fmtMoney(c.budget) + ')</button>').join('') +
-    '</div>'
+    '<div class="small" style="margin-bottom:12px;"><strong>' + mc.name + '</strong> yönetimi sözleşmeni feshetti. Kariyerin, kupaların ve itibarın korunarak <strong>💼 İş Merkezi</strong>\'ne yönlendirildin.</div>' +
+    '<button class="btn btn-primary btn-block" onclick="window._closeMod()">İş Merkezine Geç</button>'
   );
 }
+
+function confirmResign() {
+  const mc = G.clubs[G.myClubId];
+  openModal(
+    '<h3 style="margin:0 0 6px;color:var(--danger);">🚪 İstifa Etmek İstiyor musun?</h3>' +
+    '<div class="small" style="margin-bottom:12px;"><strong>' + mc.name + '</strong> teknik direktörlüğünden ayrılıp <strong>💼 İş Merkezi</strong>\'ne geçeceksin. Kariyer geçmişin, kupaların ve itibarın silinmez; hemen başka takımlara başvurabilir veya gelen teklifleri kabul edebilirsin.</div>' +
+    '<div class="grid-2"><button class="btn" onclick="window._closeMod()">Vazgeç</button><button class="btn btn-danger" onclick="window._doResign()">🚪 Evet, İstifa Et</button></div>'
+  );
+}
+
+window._doResign = function() {
+  closeModal();
+  const mc = G.clubs[G.myClubId];
+  closeCurrentTenure('İstifa');
+  G.managerRep = clamp(G.managerRep - 2, 35, 99);
+  G.unemployed = true;
+  G.jobOffers = generateJobOffers();
+  G.news.unshift('🚪 ' + mc.name + ' görevinden istifa ettin ve yeni kulüp arayışına başladın.');
+  saveSlot(0);
+  render();
+  showToast('🚪 İstifa ettin! İş Merkezi\'nden yeni kulübünü seçebilirsin.');
+};
+
 function createMatchState(fix, talkBoost, talkMsg) {
-  const hClub = G.clubs[fix.match.h];
-  const aClub = G.clubs[fix.match.a];
-  const kits = resolveMatchKits(hClub, aClub);
-  const isHome = fix.match.h === G.myClubId;
+  const hc = G.clubs[fix.match.h], ac = G.clubs[fix.match.a];
   return {
-    fix, hId: fix.match.h, aId: fix.match.a, isHome, kits,
-    min: 0, hs: 0, as: 0, hShots: 0, aShots: 0, hPoss: 50,
-    hRed: 0, aRed: 0, sentOff: {},
-    speed: 1, paused: false, htDone: false, finished: false,
-    subsUsed: 0, yellows: {}, talkBoost, penWinner: null,
+    fix,
+    hId: fix.match.h,
+    aId: fix.match.a,
+    isHome: fix.match.h === G.myClubId,
+    kits: resolveMatchKits(hc, ac),
+    min: 0,
+    hs: 0,
+    as: 0,
+    hShots: 0,
+    aShots: 0,
+    hPoss: 50,
+    subsUsed: 0,
+    yellows: {},
+    sentOff: {},
+    hRed: 0,
+    aRed: 0,
+    talkBoost: talkBoost || 1.0,
+    paused: false,
+    finished: false,
+    htDone: false,
+    speed: 1,
+    penWinner: null,
     log: ['0\' 📢 ' + talkMsg]
   };
 }
@@ -1329,11 +1476,21 @@ function finishMatchAndExit() {
   clearInterval(M_TIMER);
   const fix = M.fix, mc = G.clubs[G.myClubId];
   const myG = M.isHome ? M.hs : M.as, oppG = M.isHome ? M.as : M.hs;
+  const hist = G.careerHistory && G.careerHistory[0] && G.careerHistory[0].status === 'Aktif' ? G.careerHistory[0] : null;
   if (myG > oppG) {
     G.boardConf = clamp(G.boardConf + 3, 10, 100);
-    mc.budget += G.sponsor.winBonus;
+    G.managerRep = clamp(G.managerRep + 1, 35, 99);
+    if (hist) hist.w++;
+    if (G.sponsor) {
+      mc.budget += G.sponsor.winBonus;
+      G.sponsorBonusEarned = (G.sponsorBonusEarned || 0) + G.sponsor.winBonus;
+    }
   } else if (myG < oppG) {
     G.boardConf = clamp(G.boardConf - 4, 10, 100);
+    G.managerRep = clamp(G.managerRep - 1, 35, 99);
+    if (hist) hist.l++;
+  } else {
+    if (hist) hist.d++;
   }
 
   if (fix.type === 'league') {
@@ -1346,7 +1503,13 @@ function finishMatchAndExit() {
     advanceCupBracket(G.cups[fix.cupKey]);
     if (G.cups[fix.cupKey].winner === G.myClubId) {
       G.museum.trophies.push(seasonLabel(G.season) + ' ' + G.cups[fix.cupKey].name);
+      if (hist) hist.trophies++;
+      G.managerRep = clamp(G.managerRep + 4, 35, 99);
       mc.budget += 4000000;
+      if (G.sponsor && G.sponsor.titleBonus) {
+        mc.budget += G.sponsor.titleBonus;
+        G.sponsorBonusEarned = (G.sponsorBonusEarned || 0) + G.sponsor.titleBonus;
+      }
       showToast('🏆 ' + G.cups[fix.cupKey].name + ' ŞAMPİYONUSUN! (+€4M)');
     }
   } else if (fix.type === 'europe') {
@@ -1361,7 +1524,13 @@ function finishMatchAndExit() {
       ['ucl', 'uel', 'uecl'].forEach(k => { if (G.europe[k].phase === 'ko' && G.europe[k].round === fix.round) advanceCupBracket(G.europe[k]); });
       if (G.europe[fix.euroKey].winner === G.myClubId) {
         G.museum.trophies.push(seasonLabel(G.season) + ' ' + G.europe[fix.euroKey].name);
+        if (hist) hist.trophies++;
+        G.managerRep = clamp(G.managerRep + 8, 35, 99);
         mc.budget += 18000000;
+        if (G.sponsor && G.sponsor.titleBonus) {
+          mc.budget += G.sponsor.titleBonus;
+          G.sponsorBonusEarned = (G.sponsorBonusEarned || 0) + G.sponsor.titleBonus;
+        }
         showToast('🏆 ' + G.europe[fix.euroKey].name + ' ŞAMPİYONUSUN! (+€18M)');
       }
     }
@@ -1375,7 +1544,7 @@ function finishMatchAndExit() {
 function renderMatchShell() {
   const hc = G.clubs[M.hId], ac = G.clubs[M.aId];
   document.getElementById('app').innerHTML =
-    '<div class="card">' +
+    '<div class="card card-fill" style="margin-bottom:0;">' +
       '<div class="flex-between xs muted" style="margin-bottom:6px;"><span>' + M.fix.label + '</span><span id="m-min" class="pill tabular">0\'</span></div>' +
       '<div class="grid-3" style="align-items:center;text-align:center;margin-bottom:8px;">' +
         '<div class="min0"><div class="flex" style="justify-content:center;gap:5px;"><span class="kit-dot" style="background:' + M.kits.home + ';"></span><span class="bold trunc">' + hc.short + '</span></div></div>' +
@@ -1618,19 +1787,27 @@ function startNextSeason() {
   const champ = G.clubs[sortedLg[0]];
   const myFinish = sortedLg.indexOf(G.myClubId) + 1;
   G.museum.champions.unshift({ season: seasonLabel(G.season), club: champ.name, league: myLg.name });
-  if (G.objective) {
+  if (!G.unemployed && G.objective) {
     if (myFinish <= G.objective.maxRank) {
       G.boardConf = clamp(G.boardConf + 15, 20, 100);
+      G.managerRep = clamp(G.managerRep + 4, 35, 99);
       mc.budget += 3000000;
       G.news.unshift('✅ Sezon hedefi (' + G.objective.label + ') tutturuldu! Yönetim primi: +€3M');
     } else {
       G.boardConf = clamp(G.boardConf - 20, 10, 100);
+      G.managerRep = clamp(G.managerRep - 3, 35, 99);
       G.news.unshift('⚠️ Sezon hedefi (' + G.objective.label + ') tutturulamadı (Sıra: ' + myFinish + ').');
     }
   }
-  if (champ.id === G.myClubId) {
+  if (!G.unemployed && champ.id === G.myClubId) {
     G.museum.trophies.push(seasonLabel(G.season) + ' ' + myLg.name);
+    if (G.careerHistory && G.careerHistory[0] && G.careerHistory[0].status === 'Aktif') G.careerHistory[0].trophies++;
+    G.managerRep = clamp(G.managerRep + 6, 35, 99);
     mc.budget += 12000000;
+    if (G.sponsor && G.sponsor.titleBonus) {
+      mc.budget += G.sponsor.titleBonus;
+      G.sponsorBonusEarned = (G.sponsorBonusEarned || 0) + G.sponsor.titleBonus;
+    }
   }
   const topSc = Object.values(G.players).sort((a, b) => b.goals - a.goals)[0];
   if (topSc) G.museum.topScorers.unshift({ season: seasonLabel(G.season), name: topSc.name, goals: topSc.goals });
@@ -1679,15 +1856,33 @@ function startNextSeason() {
 
   G.season++;
   G.week = 1;
-  mc.budget += G.sponsor.base;
+  let sponsorMsg = '';
+  if (!G.unemployed) {
+    if (G.sponsor) {
+      G.sponsor.yearsLeft = (G.sponsor.yearsLeft || 1) - 1;
+      if (G.sponsor.yearsLeft > 0) {
+        mc.budget += G.sponsor.base;
+        sponsorMsg = ' • Sponsor (' + G.sponsor.name + '): +' + fmtMoney(G.sponsor.base);
+      } else {
+        G.sponsor = null;
+        G.sponsorOffers = generateSponsorOffers(mc);
+        G.sponsorBonusEarned = 0;
+        sponsorMsg = ' • Yeni forma sponsoru teklifleri geldi!';
+      }
+    } else {
+      G.sponsorOffers = generateSponsorOffers(mc);
+    }
+  }
   LEAGUES_META.forEach(lm => { G.leagues[lm.id].fixtures = generateRoundRobin(G.leagues[lm.id].clubIds); });
   G.cups = createNationalCups(G.clubs);
   G.europe = nextEurope;
   G.incomingOffers = [];
   G.objective = calcBoardObjective(G.myClubId, G.clubs, G.leagues);
   G.youthCandidates = generateYouthBatch(mc.leagueId, mc.facilities.youth);
-  G.news.unshift('🗓️ ' + seasonLabel(G.season) + ' sezonu başladı! Yeni hedef: ' + G.objective.label + ' • Sponsor: +' + fmtMoney(G.sponsor.base));
-  if (G.boardConf >= 82) {
+  G.news.unshift('🗓️ ' + seasonLabel(G.season) + ' sezonu başladı! Yeni hedef: ' + G.objective.label + sponsorMsg);
+  if (G.unemployed) {
+    G.jobOffers = generateJobOffers();
+  } else if (G.boardConf >= 82) {
     const bigger = Object.values(G.clubs).filter(c => c.id !== G.myClubId && c.baseOvr >= mc.baseOvr + 2);
     if (bigger.length) {
       const offerClub = bigger[rand(0, bigger.length - 1)];
@@ -1703,13 +1898,25 @@ function startNextSeason() {
 }
 window._switchClub = function(cid) {
   closeModal();
+  if (!G.unemployed) closeCurrentTenure('Transfer Oldu');
+  const nc = G.clubs[cid];
   G.myClubId = cid;
+  G.unemployed = false;
   G.boardConf = 75;
   G.objective = calcBoardObjective(cid, G.clubs, G.leagues);
-  UI.selectedLeague = G.clubs[cid].leagueId;
-  G.news.unshift('✍️ Yeni macera! ' + G.clubs[cid].name + ' ile sözleşme imzaladın. Hedef: ' + G.objective.label);
+  G.sponsor = null;
+  G.sponsorOffers = generateSponsorOffers(nc);
+  G.sponsorBonusEarned = 0;
+  G.jobOffers = [];
+  G.incomingOffers = [];
+  G.youthCandidates = generateYouthBatch(nc.leagueId, nc.facilities.youth);
+  G.careerHistory.unshift({ clubId: cid, clubName: nc.name, startSeason: G.season, endSeason: null, w: 0, d: 0, l: 0, trophies: 0, status: 'Aktif' });
+  UI.selectedLeague = nc.leagueId;
+  UI.tab = 'home';
+  G.news.unshift('✍️ Yeni macera! ' + nc.name + ' ile sözleşme imzaladın. Hedef: ' + G.objective.label);
   saveSlot(0);
   render();
+  showToast('✍️ ' + nc.name + ' ile sözleşme imzaladın!');
 };
 
 // 12. RENDER VIEWS
@@ -1731,10 +1938,10 @@ function renderStart() {
     '</div>' +
     (saves.some(Boolean) ? '<div class="card"><div class="bold" style="margin-bottom:8px;">💾 Kayıtlı Kariyerler</div>' +
       saves.map((s, i) => s ? '<div class="row-item"><div class="min0"><div class="bold trunc">Slot ' + (i + 1) + ': ' + s.clubName + '</div><div class="xs muted">' + seasonLabel(s.season) + ' • ' + s.week + '. Hafta</div></div><button class="btn btn-primary btn-sm" data-load="' + i + '">Devam Et</button></div>' : '').join('') + '</div>' : '') +
-    '<div class="card">' +
+    '<div class="card card-fill">' +
       '<div class="bold" style="margin-bottom:8px;">🆕 Yeni Kariyer Başlat</div>' +
       '<div class="tabs">' + LEAGUES_META.map(l => '<button class="tab ' + (UI.selectedLeaguePick === l.id ? 'active' : '') + '" data-lpick="' + l.id + '">' + l.flag + ' ' + l.name + '</button>').join('') + '</div>' +
-      '<div class="grid-2" style="max-height:310px;overflow-y:auto;margin-bottom:10px;">' +
+      '<div class="grid-2 club-pick-grid" style="flex:1;min-height:260px;overflow-y:auto;margin-bottom:12px;align-content:start;">' +
         clubs.map(c => '<div class="row-item ' + (UI.selectedClubPick === c[0] ? 'selected' : '') + '" data-cpick="' + c[0] + '" style="cursor:pointer;margin-bottom:0;"><div class="flex min0">' + clubBadge({ short: c[2], c1: c[6], c2: c[7] }, 26) + '<div class="min0"><div class="bold trunc small">' + c[1] + '</div><div class="xs muted">OVR ' + c[4] + ' • €' + c[5] + 'M</div></div></div></div>').join('') +
       '</div>' +
       '<button class="btn btn-primary btn-block" id="btn-start-career">🚀 Kariyere Başla</button>' +
@@ -1755,6 +1962,7 @@ function renderStart() {
 }
 
 function renderGame() {
+  if (G.unemployed) { renderJobMarket(); return; }
   const mc = G.clubs[G.myClubId];
   const tw = getTransferWindowStatus(G.week);
   const totalW = getTotalWeeks();
@@ -1789,17 +1997,89 @@ function renderGame() {
   bindTabEvents();
 }
 
+function renderJobMarket() {
+  const totalW = getTotalWeeks();
+  const lgClubs = G.leagues[UI.jobLeague].clubIds.map(id => G.clubs[id]).sort((a, b) => b.baseOvr - a.baseOvr);
+  document.getElementById('app').innerHTML =
+    '<div class="topbar">' +
+      '<div class="flex min0"><span class="pill">💼 Boştaki Menajer</span><div class="min0"><div class="bold small trunc">İş Merkezi</div><div class="xs muted">' + seasonLabel(G.season) + ' • H' + Math.min(G.week, totalW) + '/' + totalW + ' • İtibar: ' + G.managerRep + '/100</div></div></div>' +
+      '<div class="flex" style="gap:5px;"><button class="btn btn-xs" id="btn-theme">' + (UI.retro ? '🌙' : '🖥️') + '</button><button class="btn btn-xs" id="btn-menu">🏠</button></div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="flex-between" style="margin-bottom:8px;"><span class="bold">📩 Doğrudan Gelen Teklifler</span><button class="btn btn-xs btn-warn" id="btn-wait-jobs">⏩ 2 Hafta İlerle</button></div>' +
+      (G.jobOffers.length ? G.jobOffers.map(j => {
+        const c = G.clubs[j.clubId];
+        if (!c) return '';
+        const lg = G.leagues[c.leagueId];
+        return '<div class="row-item"><div class="flex min0">' + clubBadge(c, 26) + '<div class="min0"><div class="bold small trunc">' + c.name + ' <span class="xs muted">(' + lg.flag + ' ' + getClubRankInLeague(c.id) + '. sıra)</span></div><div class="xs muted">OVR ' + c.baseOvr + ' • ' + fmtMoney(c.budget) + ' • ' + j.target + '</div></div></div><button class="btn btn-xs btn-primary" data-takejob="' + c.id + '">Kabul Et</button></div>';
+      }).join('') : '<div class="small muted">Şu an doğrudan teklif yok. Aşağıdan kulüplere başvurabilir veya 2 hafta ilerleyebilirsin.</div>') +
+    '</div>' +
+    '<div class="card card-fill">' +
+      '<div class="bold" style="margin-bottom:8px;">🔍 Kulüplere Başvur (Tüm Ligler)</div>' +
+      '<div class="tabs">' + LEAGUES_META.map(l => '<button class="tab ' + (UI.jobLeague === l.id ? 'active' : '') + '" data-jlg="' + l.id + '">' + l.flag + ' ' + l.name + '</button>').join('') + '</div>' +
+      '<div style="flex:1;min-height:260px;overflow-y:auto;">' +
+        lgClubs.map(c => '<div class="row-item"><div class="flex min0">' + clubBadge(c, 24) + '<div class="min0"><div class="bold small trunc">' + c.name + ' <span class="xs muted">(' + getClubRankInLeague(c.id) + '. sıra)</span></div><div class="xs muted">OVR ' + c.baseOvr + ' • Bütçe ' + fmtMoney(c.budget) + '</div></div></div><button class="btn btn-xs btn-blue" data-apply="' + c.id + '">Başvur</button></div>').join('') +
+      '</div>' +
+    '</div>';
+
+  document.getElementById('btn-theme').onclick = () => { UI.retro = !UI.retro; render(); };
+  document.getElementById('btn-menu').onclick = () => { saveSlot(0); UI.screen = 'start'; render(); };
+  document.getElementById('btn-wait-jobs').onclick = () => {
+    for (let i = 0; i < 2; i++) {
+      if (G.week > getTotalWeeks()) startNextSeason();
+      else advanceWeekBackground();
+    '<div class="card card-fill"><div class="bold" style="margin-bottom:6px;">📰 Kulüp Haberleri</div><div class="small" style="display:flex;flex-direction:column;gap:5px;">' + G.news.slice(0, 6).map(n => '<div>' + n + '</div>').join('') + '</div></div>';
+}
+    G.jobOffers = generateJobOffers();
+    saveSlot(0);
+    render();
+    showToast('⏩ 2 hafta ilerletildi, yeni teklifler güncellendi!');
+  };
+  document.querySelectorAll('[data-jlg]').forEach(b => { b.onclick = () => { UI.jobLeague = b.dataset.jlg; render(); }; });
+  document.querySelectorAll('[data-takejob]').forEach(b => { b.onclick = () => window._switchClub(b.dataset.takejob); });
+  document.querySelectorAll('[data-apply]').forEach(b => {
+    b.onclick = () => {
+      const c = G.clubs[b.dataset.apply];
+      const reqRep = c.baseOvr - 12;
+      if (G.managerRep >= reqRep || Math.random() < 0.2) {
+        window._switchClub(c.id);
+      } else {
+        showToast('❌ ' + c.name + ' yönetimi itibarını (' + G.managerRep + ') yetersiz buldu (Gerekli: ~' + reqRep + ').');
+      }
+    };
+  });
+}
+
 function renderHomeTab(mc, tw, totalW) {
   const fix = getNextFixture();
-  const seasonOver = G.week > totalW;
   let matchCard = '';
-  if (seasonOver) {
-    matchCard = '<div class="card" style="text-align:center;"><div class="bold" style="font-size:16px;margin-bottom:6px;">🏁 ' + seasonLabel(G.season) + ' Sezonu Tamamlandı!</div><div class="small muted" style="margin-bottom:10px;">Oyuncular yaşlanıp gelişecek, sözleşmeler ve Avrupa biletleri güncellenecek.</div><button class="btn btn-primary btn-block" id="btn-next-season">➡️ ' + seasonLabel(G.season + 1) + ' Sezonuna Başla</button></div>';
-  } else if (fix && fix.type !== 'bye') {
-    const hc = G.clubs[fix.match.h], ac = G.clubs[fix.match.a];
-    matchCard = '<div class="card"><div class="xs muted" style="margin-bottom:6px;">SIRADAKİ MAÇ • ' + fix.label + '</div><div class="flex-between" style="margin-bottom:10px;"><div class="flex min0">' + clubBadge(hc, 26) + '<span class="bold trunc">' + hc.name + '</span></div><span class="pill">VS</span><div class="flex min0">' + clubBadge(ac, 26) + '<span class="bold trunc">' + ac.name + '</span></div></div><div class="grid-2"><button class="btn btn-primary" id="btn-play-match">⚽ Maça Çık</button><button class="btn btn-warn" id="btn-quick-sim">⚡ Hızlı Simüle Et</button></div></div>';
+  if (!fix) {
+    matchCard = '<div class="card" style="text-align:center;">' +
+      '<div class="bold" style="margin-bottom:6px;">🏁 ' + seasonLabel(G.season) + ' Sezonu Tamamlandı!</div>' +
+      '<div class="small muted" style="margin-bottom:10px;">Oyuncular yaşlanacak, gençler gelişecek, yeni Avrupa kupaları lig sıralamasına göre kurulacak.</div>' +
+      '<button class="btn btn-primary btn-block" id="btn-next-season">🗓️ Yeni Sezona Geç (' + seasonLabel(G.season + 1) + ')</button>' +
+    '</div>';
+  } else if (fix.type === 'bye') {
+    matchCard = '<div class="card" style="text-align:center;">' +
+      '<div class="bold" style="margin-bottom:6px;">📅 ' + fix.label + '</div>' +
+      '<div class="small muted" style="margin-bottom:10px;">Bu hafta takımının maçı yok.</div>' +
+      '<button class="btn btn-primary btn-block" id="btn-play-match">⏩ Haftayı İlerlet</button>' +
+    '</div>';
   } else {
-    matchCard = '<div class="card"><div class="bold" style="margin-bottom:6px;">📅 ' + G.week + '. Hafta (Bu Hafta Maçın Yok)</div><button class="btn btn-primary btn-block" id="btn-play-match">⏩ Haftayı İlerlet</button></div>';
+    const hc = G.clubs[fix.match.h], ac = G.clubs[fix.match.a];
+    const kits = resolveMatchKits(hc, ac);
+    matchCard = '<div class="card">' +
+      '<div class="flex-between xs muted" style="margin-bottom:8px;"><span>' + fix.label + '</span><span>' + (fix.match.h === G.myClubId ? '🏠 İç Saha' : '✈️ Deplasman') + '</span></div>' +
+      '<div class="grid-3" style="align-items:center;text-align:center;margin-bottom:10px;">' +
+        '<div class="flex" style="justify-content:center;gap:5px;">' + clubBadge(hc, 26) + '<span class="bold small trunc">' + hc.short + '</span><span class="kit-dot" style="background:' + kits.home + ';"></span></div>' +
+        '<div class="pill">VS</div>' +
+        '<div class="flex" style="justify-content:center;gap:5px;"><span class="kit-dot" style="background:' + kits.away + ';"></span><span class="bold small trunc">' + ac.short + '</span>' + clubBadge(ac, 26) + '</div>' +
+      '</div>' +
+      '<div class="grid-2">' +
+        '<button class="btn btn-primary" id="btn-play-match">⚽ Maça Çık</button>' +
+        '<button class="btn btn-warn" id="btn-quick-sim">⚡ Hızlı Simüle Et</button>' +
+      '</div>' +
+    '</div>';
   }
 
   return '<div class="banner ' + (tw.deadline ? 'deadline' : tw.open ? 'open' : 'closed') + '">' + tw.label + '</div>' +
@@ -1924,13 +2204,25 @@ function renderTransferTab(mc, tw) {
 function renderClubTab(mc) {
   let body = '';
   if (UI.clubTab === 'overview') {
+    const sponsorHtml = G.sponsor
+      ? '<div class="banner open" style="margin-top:6px;">' +
+          '<div class="flex-between"><span>👕 Aktif Sponsor: <strong>' + G.sponsor.name + '</strong> (' + (G.sponsor.sector || 'Partner') + ')</span><span class="pill">' + (G.sponsor.yearsLeft || 1) + ' Sezon Kaldı</span></div>' +
+          '<div class="xs" style="margin-top:4px;">Yıllık Garanti: <strong>' + fmtMoney(G.sponsor.base) + '</strong> • Galibiyet Primi: <strong>+' + fmtMoney(G.sponsor.winBonus) + '</strong> • Kupa Bonusu: <strong>+' + fmtMoney(G.sponsor.titleBonus || 0) + '</strong></div>' +
+          '<div class="xs muted" style="margin-top:2px;">Bu sözleşmeden kazanılan prim: ' + fmtMoney(G.sponsorBonusEarned || 0) + '</div>' +
+        '</div>'
+      : '<div class="xs muted" style="margin-bottom:6px;">Sezonun forma sponsorunu seç; yıllık garanti ücret anında kasana aktarılır:</div>' +
+        (G.sponsorOffers || []).map(s =>
+          '<div class="row-item"><div class="min0"><div class="bold small">' + s.name + ' <span class="xs muted">(' + s.sector + ' • ' + s.years + ' Sezon)</span></div>' +
+          '<div class="xs muted">Yıllık: <strong style="color:var(--accent);">' + fmtMoney(s.base) + '</strong> • Galibiyet: <strong>+' + fmtMoney(s.winBonus) + '</strong> • Şampiyonluk: <strong>+' + fmtMoney(s.titleBonus) + '</strong></div></div>' +
+          '<button class="btn btn-xs btn-primary" data-spon="' + s.id + '">İmzala</button></div>'
+        ).join('');
+
     body = '<div class="row-item"><div><div class="bold">🏟️ Stadyum (' + mc.stadium + ')</div><div class="xs muted">Kapasite: ' + mc.cap.toLocaleString() + ' • Sv.' + mc.facilities.stadium + '</div></div><button class="btn btn-xs btn-primary" id="upg-stad">+€5M</button></div>' +
       '<div class="row-item"><div><div class="bold">🏋️ Antrenman Tesisleri</div><div class="xs muted">Sv.' + mc.facilities.training + '/5</div></div><button class="btn btn-xs btn-primary" id="upg-train">+€3M</button></div>' +
       '<div class="row-item"><div><div class="bold">🌱 Altyapı Akademisi</div><div class="xs muted">Sv.' + mc.facilities.youth + '/5</div></div><button class="btn btn-xs btn-primary" id="upg-youth">+€3M</button></div>' +
       '<div class="bold small" style="margin:10px 0 6px;">🏃 Haftalık Antrenman Odağı</div>' +
       '<div class="grid-3" style="margin-bottom:10px;"><button class="btn btn-xs ' + (G.training === 'balanced' ? 'btn-primary' : '') + '" data-trn="balanced">⚖️ Dengeli</button><button class="btn btn-xs ' + (G.training === 'attack' ? 'btn-primary' : '') + '" data-trn="attack">⚔️ Hücum</button><button class="btn btn-xs ' + (G.training === 'recovery' ? 'btn-primary' : '') + '" data-trn="recovery">🩺 Yenilenme</button></div>' +
-      '<div class="bold small" style="margin:10px 0 6px;">👕 Forma Sponsoru (' + G.sponsor.name + ')</div>' +
-      '<div class="grid-3">' + SPONSORS.map(s => '<button class="btn btn-xs ' + (G.sponsor.id === s.id ? 'btn-primary' : '') + '" data-spon="' + s.id + '">' + s.name.split(' ')[0] + '</button>').join('') + '</div>';
+      '<div class="bold small" style="margin:10px 0 6px;">👕 Forma Sponsoru & Finans</div>' + sponsorHtml;
   } else if (UI.clubTab === 'staff') {
     const items = [
       ['assistant', '🧠 Yardımcı Antrenör', 'Maç gücü bonusu'],
@@ -1942,16 +2234,31 @@ function renderClubTab(mc) {
   } else if (UI.clubTab === 'youth') {
     body = '<div class="xs muted" style="margin-bottom:6px;">Altyapıdan A takıma genç yetenek çıkarabilirsin.</div>' +
       (G.youthCandidates.length ? G.youthCandidates.map(y => '<div class="row-item"><div><div class="bold small">' + y.name + ' (' + y.pos + ')</div><div class="xs muted">Yaş ' + y.age + ' • OVR ' + y.ovr + ' • Potansiyel ' + y.pot + '</div></div><button class="btn btn-xs btn-primary" data-promote="' + y.id + '">A Takıma Al</button></div>').join('') : '<div class="small muted">Bu sezonun tüm gençleri değerlendirildi.</div>');
+  } else if (UI.clubTab === 'mgmt') {
+    body = '<div class="grid-3" style="text-align:center;margin-bottom:10px;">' +
+        '<div class="card" style="margin:0;padding:8px;"><div class="xs muted">Yönetim Güveni</div><div class="bold">%' + G.boardConf + '</div></div>' +
+        '<div class="card" style="margin:0;padding:8px;"><div class="xs muted">Menajer İtibarı</div><div class="bold">' + G.managerRep + '/100</div></div>' +
+        '<div class="card" style="margin:0;padding:8px;"><div class="xs muted">Sezon Hedefi</div><div class="bold xs">' + (G.objective ? G.objective.label : '—') + '</div></div>' +
+      '</div>' +
+      '<div class="bold small" style="margin-bottom:6px;">💼 Diğer Kulüplerden Gelen İş Teklifleri</div>' +
+      (G.jobOffers.length ? G.jobOffers.map(j => {
+        const c = G.clubs[j.clubId];
+        if (!c) return '';
+        return '<div class="row-item"><div class="flex min0">' + clubBadge(c, 22) + '<div class="min0"><div class="bold small trunc">' + c.name + '</div><div class="xs muted">OVR ' + c.baseOvr + ' • ' + fmtMoney(c.budget) + ' • ' + j.target + '</div></div></div><div class="flex" style="gap:4px;"><button class="btn btn-xs btn-primary" data-accjob="' + c.id + '">Kabul</button><button class="btn btn-xs btn-danger" data-decjob="' + j.id + '">Red</button></div></div>';
+      }).join('') : '<div class="small muted" style="margin-bottom:10px;">Şu an bekleyen iş teklifi yok. Başarılı sonuçlarla itibarını artırdıkça teklifler gelecektir.</div>') +
+      '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);"><button class="btn btn-danger btn-block" id="btn-resign">🚪 Görevden İstifa Et (Başka Takım Ara)</button></div>';
   } else if (UI.clubTab === 'save') {
     body = '<div class="grid-3" style="margin-bottom:10px;"><button class="btn btn-sm btn-primary" data-save="0">💾 Slot 1</button><button class="btn btn-sm btn-primary" data-save="1">💾 Slot 2</button><button class="btn btn-sm btn-primary" data-save="2">💾 Slot 3</button></div>' +
       '<div class="grid-2"><button class="btn btn-sm" id="btn-export">📤 JSON Kopyala</button><button class="btn btn-sm" id="btn-import">📥 JSON Yükle</button></div>';
   }
-  return '<div class="card"><div class="tabs"><button class="tab ' + (UI.clubTab === 'overview' ? 'active' : '') + '" data-clt="overview">🏟️ Tesisler</button><button class="tab ' + (UI.clubTab === 'staff' ? 'active' : '') + '" data-clt="staff">👔 Teknik Ekip</button><button class="tab ' + (UI.clubTab === 'youth' ? 'active' : '') + '" data-clt="youth">🌱 Altyapı</button><button class="tab ' + (UI.clubTab === 'save' ? 'active' : '') + '" data-clt="save">💾 Kayıt</button></div>' + body + '</div>';
+  return '<div class="card"><div class="tabs"><button class="tab ' + (UI.clubTab === 'overview' ? 'active' : '') + '" data-clt="overview">🏟️ Tesis & Sponsor</button><button class="tab ' + (UI.clubTab === 'staff' ? 'active' : '') + '" data-clt="staff">👔 Ekip</button><button class="tab ' + (UI.clubTab === 'youth' ? 'active' : '') + '" data-clt="youth">🌱 Altyapı</button><button class="tab ' + (UI.clubTab === 'mgmt' ? 'active' : '') + '" data-clt="mgmt">💼 Yönetim' + (G.jobOffers.length ? ' (' + G.jobOffers.length + ')' : '') + '</button><button class="tab ' + (UI.clubTab === 'save' ? 'active' : '') + '" data-clt="save">💾 Kayıt</button></div>' + body + '</div>';
 }
 
 function renderMuseumTab() {
   return '<div class="card"><div class="bold" style="margin-bottom:6px;">🏆 Kupa Dolabın (' + G.museum.trophies.length + ')</div>' +
     (G.museum.trophies.length ? G.museum.trophies.map(t => '<div class="row-item">🏆 ' + t + '</div>').join('') : '<div class="small muted">Henüz kupa kazanılmadı.</div>') + '</div>' +
+    '<div class="card"><div class="bold" style="margin-bottom:6px;">📋 Menajer Kariyer Geçmişin (İtibar: ' + G.managerRep + '/100)</div>' +
+    (G.careerHistory || []).map(h => '<div class="row-item"><div class="min0"><div class="bold small">' + h.clubName + ' <span class="xs muted">(' + seasonLabel(h.startSeason) + (h.endSeason ? ' - ' + seasonLabel(h.endSeason) : ' - Günümüz') + ')</span></div><div class="xs muted">' + h.w + 'G ' + h.d + 'B ' + h.l + 'M • 🏆 ' + h.trophies + ' Kupa</div></div><span class="pill">' + h.status + '</span></div>').join('') + '</div>' +
     '<div class="card"><div class="bold" style="margin-bottom:6px;">💎 Rekor Transferin</div><div class="small">' + (G.museum.recordTransfer ? G.museum.recordTransfer.name + ' — ' + fmtMoney(G.museum.recordTransfer.amount) + ' (' + G.museum.recordTransfer.season + ')' : 'Henüz transfer yapılmadı.') + '</div></div>' +
     '<div class="card"><div class="bold" style="margin-bottom:6px;">📜 Geçmiş Şampiyonlar & Gol Kralları</div>' +
     (G.museum.champions.length ? G.museum.champions.map((c, i) => '<div class="row-item"><span class="small">' + c.season + ': <strong>' + c.club + '</strong></span><span class="xs muted">' + (G.museum.topScorers[i] ? '⚽ ' + G.museum.topScorers[i].name + ' (' + G.museum.topScorers[i].goals + ')' : '') + '</span></div>').join('') : '<div class="small muted">İlk sezon tamamlandığında kayıtlar burada görünecek.</div>') + '</div>';
@@ -2073,7 +2380,24 @@ function bindTabEvents() {
       b.onclick = () => { G.training = b.dataset.trn; showToast('🏃 Antrenman odağı güncellendi!'); render(); };
     });
     document.querySelectorAll('[data-spon]').forEach(b => {
-      b.onclick = () => { G.sponsor = SPONSORS.find(s => s.id === b.dataset.spon) || SPONSORS[0]; showToast('👕 Forma sponsoru güncellendi!'); render(); };
+      b.onclick = () => {
+        const chosen = (G.sponsorOffers || []).find(s => s.id === b.dataset.spon);
+        if (!chosen) return;
+        G.sponsor = { ...chosen };
+        G.sponsorOffers = [];
+        G.sponsorBonusEarned = 0;
+        mc.budget += chosen.base;
+        G.news.unshift('👕 ' + chosen.name + ' ile ' + chosen.years + ' sezonluk forma sponsorluğu imzalandı! (+' + fmtMoney(chosen.base) + ')');
+        showToast('👕 ' + chosen.name + ' imzalandı! +' + fmtMoney(chosen.base) + ' kasana eklendi!');
+        saveSlot(0);
+        render();
+      };
+    });
+    const rsg = document.getElementById('btn-resign');
+    if (rsg) rsg.onclick = confirmResign;
+    document.querySelectorAll('[data-accjob]').forEach(b => { b.onclick = () => window._switchClub(b.dataset.accjob); });
+    document.querySelectorAll('[data-decjob]').forEach(b => {
+      b.onclick = () => { G.jobOffers = G.jobOffers.filter(j => j.id !== b.dataset.decjob); saveSlot(0); render(); };
     });
     document.querySelectorAll('[data-staff]').forEach(b => {
       b.onclick = () => {
