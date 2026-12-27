@@ -1,279 +1,2080 @@
-<!-- ... existing code ... -->
-      function createEuropeanCups(clubs, useStandings = false) {
-        const quotas = {
-          en: [5, 4, 4], es: [5, 4, 4], it: [5, 4, 4],
-          de: [4, 4, 4], fr: [3, 4, 4], tr: [2, 4, 4]
-        };
-        const uclIds = [], uelIds = [], ueclIds = [];
-        LEAGUES_META.forEach(lm => {
-          const list = Object.values(clubs).filter(c => c.leagueId === lm.id).sort((a, b) => {
-            if (useStandings) {
-              return (b.stats.pts - a.stats.pts) || ((b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga)) || (b.stats.gf - a.stats.gf) || (b.baseOvr - a.baseOvr);
-            }
-            return b.baseOvr - a.baseOvr;
-          });
-          const [q1, q2, q3] = quotas[lm.id] || [4, 4, 4];
-          list.slice(0, q1).forEach(c => uclIds.push(c.id));
-          list.slice(q1, q1 + q2).forEach(c => uelIds.push(c.id));
-          list.slice(q1 + q2, q1 + q2 + q3).forEach(c => ueclIds.push(c.id));
-        });
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>ActualCoach: European Manager</title>
+<style>
+:root {
+  --bg: #0b1120;
+  --surface: #111827;
+  --card: #1e293b;
+  --card2: #263348;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #10b981;
+  --accent2: #059669;
+  --blue: #3b82f6;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --radius: 12px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+body.retro {
+  --bg: #008080;
+  --surface: #c0c0c0;
+  --card: #d4d0c8;
+  --card2: #e4e2dc;
+  --border: #808080;
+  --text: #111111;
+  --muted: #444444;
+  --accent: #000080;
+  --accent2: #000060;
+  --blue: #000080;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --radius: 2px;
+  --font: "MS Sans Serif", Tahoma, Verdana, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; width: 100%; min-height: 100%;
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  font-size: 14px; line-height: 1.4; overflow-x: hidden;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#app { max-width: 960px; margin: 0 auto; padding: 10px 10px 76px; min-height: 100vh; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
+}
+body.retro .card {
+  border-top: 2px solid #fff; border-left: 2px solid #fff;
+  border-right: 2px solid #404040; border-bottom: 2px solid #404040;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 8px 10px; margin: -10px -10px 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.bottomnav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+  background: var(--surface); border-top: 1px solid var(--border);
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.navbtn {
+  flex: 1; min-width: 0; background: none; border: none; color: var(--muted);
+  font-size: 11px; font-weight: 700; display: flex; flex-direction: column;
+  align-items: center; gap: 2px; padding: 4px 2px; cursor: pointer;
+}
+.navbtn.active { color: var(--accent); }
+.navbtn span.ico { font-size: 17px; }
 
-        const makeCup = (teamIds, name) => {
-          const sh = [...teamIds].slice(0, 24).sort(() => Math.random() - 0.5);
-          const leagueRounds = generateRoundRobin(sh).slice(0, 6).map(rd =>
-            rd.map(m => ({ h: m.h, a: m.a, hs: null, as: null, counted: false }))
-          );
-          const table = {};
-          sh.forEach(id => { table[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; });
-          return {
-            name, phase: 'league', teamIds: sh, table, leagueRounds,
-            round: 0, rounds: [[], [], [], []], winner: null
-          };
-        };
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  background: var(--card2); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 9px 12px; font-size: 13px; font-weight: 700;
+  cursor: pointer; text-align: center; min-height: 36px; transition: opacity .15s;
+}
+.btn:active { opacity: .8; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent2); }
+.btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn-warn { background: var(--warn); color: #111; border-color: var(--warn); }
+.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.btn-sm { padding: 5px 9px; font-size: 12px; min-height: 30px; }
+.btn-xs { padding: 4px 7px; font-size: 11px; min-height: 26px; }
+.btn-block { width: 100%; }
+body.retro .btn {
+  background: #d4d0c8; color: #111;
+  border-top: 2px solid #fff; border-left: 2px solid #fff;
+  border-right: 2px solid #404040; border-bottom: 2px solid #404040;
+}
+body.retro .btn-primary { background: #000080; color: #fff; }
 
-        return {
-          ucl: makeCup(uclIds, 'Şampiyonlar Ligi'),
-          uel: makeCup(uelIds, 'Avrupa Ligi'),
-          uecl: makeCup(ueclIds, 'Konferans Ligi')
-        };
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.flex { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.flex-wrap { flex-wrap: wrap; }
+.min0 { min-width: 0; }
+.trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+select, input[type="text"], input[type="number"] {
+  width: 100%; min-width: 0; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 8px 10px; font-size: 13px; font-family: inherit;
+}
+.tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; }
+.tab {
+  flex: 0 0 auto; background: var(--surface); color: var(--muted);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+}
+.pos-GK { background: #eab308; color: #111; border-color: #ca8a04; }
+.pos-DEF { background: #3b82f6; color: #fff; border-color: #2563eb; }
+.pos-MID { background: #10b981; color: #fff; border-color: #059669; }
+.pos-FWD { background: #ef4444; color: #fff; border-color: #dc2626; }
+
+.badge-crest {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; font-weight: 900; flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 1px 3px rgba(0,0,0,0.45);
+  color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+}
+.kit-dot {
+  display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+  border: 1.5px solid #fff; vertical-align: middle; flex-shrink: 0;
+}
+
+.row-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 8px 10px; margin-bottom: 6px; min-width: 0;
+}
+.row-item.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.table-wrap { width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 6px 5px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--muted); font-weight: 700; font-size: 11px; }
+tr.my-row { background: rgba(16,185,129,0.16); font-weight: 700; }
+tr.zone-ucl td:first-child { border-left: 3px solid #3b82f6; }
+tr.zone-uel td:first-child { border-left: 3px solid #f59e0b; }
+tr.zone-rel td:first-child { border-left: 3px solid #ef4444; }
+
+.bar { width: 100%; height: 7px; background: var(--surface); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+.bar > div { height: 100%; background: var(--accent); transition: width .2s; }
+
+.banner {
+  padding: 8px 10px; border-radius: var(--radius); font-size: 12px; font-weight: 700;
+  margin-bottom: 8px; border: 1px solid var(--warn); background: rgba(245,158,11,0.15);
+}
+.banner.open { border-color: var(--accent); background: rgba(16,185,129,0.15); }
+.banner.closed { border-color: var(--border); background: var(--surface); color: var(--muted); }
+.banner.deadline { border-color: var(--danger); background: rgba(239,68,68,0.2); animation: pulse 1.3s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+
+.modal-bg {
+  position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.72);
+  display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.modal-box {
+  width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+}
+.toast {
+  position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+  z-index: 120; background: #0f172a; color: #fff; border: 1px solid var(--accent);
+  padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.45); max-width: 92vw; text-align: center;
+}
+.log-box {
+  max-height: 260px; min-height: 150px; overflow-y: auto; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 8px;
+  font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+}
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.xs { font-size: 11px; }
+.bold { font-weight: 700; }
+.tabular { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="card" style="text-align:center;padding:30px 16px;margin-top:20px;">
+    <div style="font-size:26px;font-weight:900;margin-bottom:6px;">⚽ ActualCoach: European Manager</div>
+    <div class="muted">Oyun motoru yükleniyor, lütfen bekleyin...</div>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+// 1. GLOBAL ERROR BOUNDARY (PREVENTS SILENT BLACK SCREEN)
+function showFatalError(msg, line) {
+  var el = document.getElementById('app');
+  if (!el) return;
+  el.innerHTML = '<div style="background:#7f1d1d;color:#fff;padding:16px;border-radius:12px;margin:16px;font-family:sans-serif;">' +
+    '<h3 style="margin:0 0 8px;">⚠️ Beklenmeyen Bir Hata Oluştu</h3>' +
+    '<div style="font-size:13px;margin-bottom:10px;word-break:break-word;">' + String(msg || 'Bilinmeyen hata') + (line ? ' (Satır: ' + line + ')' : '') + '</div>' +
+    '<button onclick="try{localStorage.removeItem(\'ac_em_v6_saves\');}catch(e){}location.reload();" style="background:#fff;color:#7f1d1d;border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer;">Kayıtları Temizle ve Yeniden Başlat</button>' +
+    '</div>';
+}
+window.onerror = function(msg, src, line) { showFatalError(msg, line); return false; };
+window.onunhandledrejection = function(ev) { showFatalError(ev && ev.reason ? (ev.reason.message || ev.reason) : 'Promise hatası', 0); };
+
+(function() {
+'use strict';
+
+const SAVE_KEY = 'ac_em_v6_saves';
+const CUP_WEEKS = [8, 16, 24, 31];
+const EURO_LEAGUE_WEEKS = [3, 6, 9, 12, 15, 18];
+const EURO_KO_WEEKS = [22, 26, 29, 32];
+const TOTAL_WEEKS = 32;
+
+// 2. AUDIO ENGINE (WEB AUDIO API)
+let audioCtx = null;
+function playSfx(type) {
+  if (!UI.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (type === 'whistle') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(2600, now);
+      osc.frequency.exponentialRampToValueAtTime(2200, now + 0.22);
+      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.26);
+    } else if (type === 'goal') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(440, now);
+      osc.frequency.setValueAtTime(554, now + 0.1); osc.frequency.setValueAtTime(659, now + 0.2);
+      gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      osc.start(now); osc.stop(now + 0.52);
+    }
+  } catch (e) {}
+}
+
+// 3. SMART KIT CLASH ENGINE
+function hexToRgb(hex) {
+  const h = (hex || '#888888').replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function colorDist(a, b) {
+  const [r1, g1, b1] = hexToRgb(a), [r2, g2, b2] = hexToRgb(b);
+  return Math.sqrt((r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2);
+}
+function resolveMatchKits(homeClub, awayClub) {
+  const pitch = '#1f7a3e';
+  let hKit = homeClub.c1;
+  if (colorDist(hKit, pitch) < 95) hKit = homeClub.c2;
+  let aKit = awayClub.c1;
+  const alts = [awayClub.c2, '#f8fafc', '#1e293b', '#facc15', '#ef4444', '#38bdf8'];
+  if (colorDist(hKit, aKit) < 135 || colorDist(aKit, pitch) < 95) {
+    for (const cand of alts) {
+      if (colorDist(hKit, cand) >= 140 && colorDist(cand, pitch) >= 100) { aKit = cand; break; }
+    }
+  }
+  return { home: hKit, away: aKit };
+}
+
+// 4. LEAGUES & CLUBS (6 MAJOR EUROPEAN LEAGUES, 96 CLUBS)
+const LEAGUES_META = [
+  { id: 'tr', name: 'Süper Lig', flag: '🇹🇷', cup: 'Ziraat Türkiye Kupası', pool: 'tr' },
+  { id: 'it', name: 'Serie A', flag: '🇮🇹', cup: 'Coppa Italia', pool: 'it' },
+  { id: 'en', name: 'Premier League', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', cup: 'FA Cup', pool: 'en' },
+  { id: 'es', name: 'La Liga', flag: '🇪🇸', cup: 'Copa del Rey', pool: 'es' },
+  { id: 'de', name: 'Bundesliga', flag: '🇩🇪', cup: 'DFB-Pokal', pool: 'de' },
+  { id: 'fr', name: 'Ligue 1', flag: '🇫🇷', cup: 'Coupe de France', pool: 'fr' }
+];
+
+// [id, name, short, leagueId, baseOvr, budgetM, c1, c2, stadium, cap]
+const CLUBS_DATA = [
+  // SÜPER LİG
+  ['gs','Galatasaray','GS','tr',82,42,'#a90432','#fdb912','RAMS Park',52600],
+  ['fb','Fenerbahçe','FB','tr',82,40,'#002d72','#ffed00','Ülker Stadyumu',47800],
+  ['bjk','Beşiktaş','BJK','tr',79,26,'#111111','#ffffff','Tüpraş Stadyumu',42500],
+  ['ts','Trabzonspor','TS','tr',78,22,'#7b113a','#38bdf8','Papara Park',40700],
+  ['ibfk','Başakşehir','BFK','tr',74,14,'#f97316','#1e3a8a','Fatih Terim Stadyumu',17100],
+  ['goz','Göztepe','GÖZ','tr',73,11,'#eab308','#dc2626','Gürsel Aksel',20000],
+  ['sam','Samsunspor','SAM','tr',73,10,'#dc2626','#ffffff','19 Mayıs Stadyumu',33900],
+  ['kas','Kasımpaşa','KAS','tr',71,9,'#1d4ed8','#ffffff','Recep Tayyip Erdoğan',14200],
+  ['eyp','Eyüpspor','EYP','tr',72,10,'#7e22ce','#facc15','Eyüp Stadyumu',14000],
+  ['ant','Antalyaspor','ANT','tr',71,8,'#dc2626','#ffffff','Corendon Airlines Park',32500],
+  ['kon','Konyaspor','KON','tr',71,8,'#15803d','#ffffff','Medaş Konya',42000],
+  ['kay','Kayserispor','KAY','tr',70,7,'#eab308','#dc2626','RHG Enertürk',32800],
+  ['ala','Alanyaspor','ALA','tr',70,7,'#f97316','#15803d','GAİN Park',10100],
+  ['riz','Rizespor','RİZ','tr',70,7,'#1d4ed8','#16a34a','Çaykur Didi',15300],
+  ['gaz','Gaziantep FK','GFK','tr',69,6,'#dc2626','#111111','Gaziantep Stadyumu',33500],
+  ['siv','Sivasspor','SİV','tr',69,6,'#dc2626','#ffffff','BG Grup 4 Eylül',27500],
+  // SERIE A
+  ['int','Inter','INT','it',85,68,'#0068a8','#111111','San Siro',75800],
+  ['mil','AC Milan','MIL','it',83,60,'#dc2626','#111111','San Siro',75800],
+  ['juv','Juventus','JUV','it',83,62,'#111111','#ffffff','Allianz Stadium',41500],
+  ['nap','Napoli','NAP','it',83,58,'#0ea5e9','#ffffff','Diego Armando Maradona',54700],
+  ['ata','Atalanta','ATA','it',81,42,'#1d4ed8','#111111','Gewiss Stadium',24900],
+  ['rom','Roma','ROM','it',80,38,'#881337','#f59e0b','Stadio Olimpico',70600],
+  ['laz','Lazio','LAZ','it',79,32,'#38bdf8','#ffffff','Stadio Olimpico',70600],
+  ['fio','Fiorentina','FIO','it',78,28,'#6d28d9','#ffffff','Artemio Franchi',43100],
+  ['bol','Bologna','BOL','it',78,26,'#1e3a8a','#b91c1c','Renato Dall\'Ara',36500],
+  ['tor','Torino','TOR','it',75,20,'#7f1d1d','#ffffff','Olimpico Grande Torino',28100],
+  ['com','Como','COM','it',75,24,'#2563eb','#ffffff','Giuseppe Sinigaglia',13600],
+  ['udi','Udinese','UDI','it',74,16,'#111111','#ffffff','Bluenergy Stadium',25100],
+  ['gen','Genoa','GEN','it',74,16,'#b91c1c','#1e3a8a','Luigi Ferraris',33200],
+  ['par','Parma','PAR','it',73,15,'#facc15','#1d4ed8','Ennio Tardini',22300],
+  ['cag','Cagliari','CAG','it',72,13,'#1e3a8a','#dc2626','Unipol Domus',16400],
+  ['lec','Lecce','LEC','it',72,12,'#eab308','#dc2626','Via del Mare',31500],
+  // PREMIER LEAGUE
+  ['mci','Man City','MCI','en',87,128,'#38bdf8','#ffffff','Etihad Stadium',53400],
+  ['ars','Arsenal','ARS','en',86,110,'#dc2626','#ffffff','Emirates Stadium',60700],
+  ['liv','Liverpool','LIV','en',86,110,'#c8102e','#ffffff','Anfield',61200],
+  ['che','Chelsea','CHE','en',83,95,'#034694','#ffffff','Stamford Bridge',40300],
+  ['mun','Man Utd','MUN','en',82,92,'#da291c','#111111','Old Trafford',74300],
+  ['tot','Tottenham','TOT','en',81,75,'#ffffff','#132257','Tottenham Hotspur',62800],
+  ['new','Newcastle','NEW','en',81,78,'#111111','#ffffff','St James\' Park',52300],
+  ['avl','Aston Villa','AVL','en',81,68,'#670e36','#95bfe5','Villa Park',42600],
+  ['bha','Brighton','BHA','en',78,52,'#0057b8','#ffffff','Amex Stadium',31800],
+  ['whu','West Ham','WHU','en',77,48,'#7a263a','#1bb1e7','London Stadium',62500],
+  ['cry','Crystal Palace','CRY','en',76,40,'#1b458f','#c4122e','Selhurst Park',25400],
+  ['ful','Fulham','FUL','en',76,38,'#ffffff','#111111','Craven Cottage',24500],
+  ['bre','Brentford','BRE','en',76,36,'#e30613','#ffffff','Gtech Community',17200],
+  ['eve','Everton','EVE','en',75,35,'#003399','#ffffff','Bramley-Moore Dock',52800],
+  ['nfo','Nottingham Forest','NFO','en',76,34,'#dd0000','#ffffff','City Ground',30400],
+  ['bou','Bournemouth','BOU','en',76,30,'#da291c','#111111','Vitality Stadium',11300],
+  // LA LIGA
+  ['rma','Real Madrid','RMA','es',88,130,'#ffffff','#1e3a8a','Santiago Bernabéu',81000],
+  ['bar','Barcelona','BAR','es',86,105,'#004d98','#a50044','Spotify Camp Nou',99000],
+  ['atm','Atlético Madrid','ATM','es',84,78,'#cb3524','#ffffff','Metropolitano',70400],
+  ['ath','Athletic Bilbao','ATH','es',80,40,'#ee2523','#ffffff','San Mamés',53300],
+  ['vil','Villarreal','VIL','es',79,38,'#facc15','#1e3a8a','La Cerámica',23000],
+  ['bet','Real Betis','BET','es',78,32,'#16a34a','#ffffff','Benito Villamarín',60700],
+  ['rso','Real Sociedad','RSO','es',79,34,'#0284c7','#ffffff','Reale Arena',39300],
+  ['sev','Sevilla','SEV','es',76,26,'#ffffff','#dc2626','Ramón Sánchez-Pizjuán',43800],
+  ['val','Valencia','VAL','es',75,22,'#ffffff','#111111','Mestalla',49400],
+  ['gir','Girona','GIR','es',77,28,'#dc2626','#ffffff','Montilivi',14600],
+  ['osa','Osasuna','OSA','es',75,18,'#b91c1c','#1e3a8a','El Sadar',23500],
+  ['cel','Celta Vigo','CEL','es',75,18,'#38bdf8','#ffffff','Balaídos',24800],
+  ['mal','Mallorca','MAL','es',74,16,'#dc2626','#111111','Son Moix',26000],
+  ['get','Getafe','GET','es',73,15,'#1d4ed8','#ffffff','Coliseum',16500],
+  ['ray','Rayo Vallecano','RAY','es',73,14,'#ffffff','#dc2626','Vallecas',14700],
+  ['esp','Espanyol','ESP','es',73,15,'#2563eb','#ffffff','RCDE Stadium',40000],
+  // BUNDESLIGA
+  ['bay','Bayern Münih','BAY','de',86,112,'#dc052d','#ffffff','Allianz Arena',75000],
+  ['lev','Bayer Leverkusen','LEV','de',83,68,'#e32221','#111111','BayArena',30200],
+  ['bvb','Borussia Dortmund','BVB','de',82,64,'#fde100','#111111','Signal Iduna Park',81300],
+  ['rbl','RB Leipzig','RBL','de',81,58,'#ffffff','#dd0741','Red Bull Arena',47000],
+  ['sge','Eintracht Frankfurt','SGE','de',79,42,'#111111','#dc2626','Deutsche Bank Park',58000],
+  ['vfb','Stuttgart','VFB','de',79,38,'#ffffff','#dc2626','MHPArena',60000],
+  ['scf','Freiburg','SCF','de',77,28,'#dc2626','#111111','Europa-Park',34700],
+  ['wob','Wolfsburg','WOB','de',76,30,'#22c55e','#ffffff','Volkswagen Arena',30000],
+  ['bmg','Mönchengladbach','BMG','de',75,24,'#ffffff','#111111','Borussia-Park',54000],
+  ['svw','Werder Bremen','SVW','de',75,22,'#15803d','#ffffff','Weserstadion',42100],
+  ['tsg','Hoffenheim','TSG','de',75,24,'#1d4ed8','#ffffff','PreZero Arena',30100],
+  ['m05','Mainz','M05','de',74,18,'#dc2626','#ffffff','Mewa Arena',33300],
+  ['fca','Augsburg','FCA','de',73,16,'#dc2626','#15803d','WWK Arena',30600],
+  ['fcu','Union Berlin','FCU','de',74,18,'#dc2626','#ffffff','An der Alten Försterei',22000],
+  ['stp','St. Pauli','STP','de',72,14,'#78350f','#ffffff','Millerntor',29500],
+  ['boc','Bochum','BOC','de',71,12,'#1d4ed8','#ffffff','Ruhrstadion',26000],
+  // LIGUE 1
+  ['psg','PSG','PSG','fr',87,125,'#004170','#da291c','Parc des Princes',48200],
+  ['om','Marsilya','OM','fr',80,48,'#ffffff','#009ddc','Vélodrome',67300],
+  ['mon','Monaco','MON','fr',80,50,'#e11d48','#ffffff','Louis II',18500],
+  ['lil','Lille','LIL','fr',79,38,'#dc2626','#1e3a8a','Pierre-Mauroy',50100],
+  ['lyo','Lyon','LYO','fr',79,40,'#ffffff','#1d4ed8','Groupama Stadium',59100],
+  ['nic','Nice','NIC','fr',77,32,'#dc2626','#111111','Allianz Riviera',36100],
+  ['len','Lens','LEN','fr',77,28,'#eab308','#dc2626','Bollaert-Delelis',38200],
+  ['ren','Rennes','REN','fr',76,28,'#dc2626','#111111','Roazhon Park',29700],
+  ['str','Strasbourg','STR','fr',75,26,'#0284c7','#ffffff','La Meinau',26100],
+  ['bre2','Brest','BRE','fr',75,20,'#dc2626','#ffffff','Francis-Le Blé',15200],
+  ['tou','Toulouse','TOU','fr',74,18,'#6d28d9','#ffffff','Stadium de Toulouse',33100],
+  ['rei','Reims','REI','fr',74,18,'#dc2626','#ffffff','Auguste-Delaune',21000],
+  ['nan','Nantes','NAN','fr',73,16,'#facc15','#15803d','La Beaujoire',35300],
+  ['mtp','Montpellier','MTP','fr',72,14,'#1e3a8a','#f97316','La Mosson',22000],
+  ['aux','Auxerre','AUX','fr',72,13,'#ffffff','#2563eb','Abbé-Deschamps',18500],
+  ['ste','Saint-Étienne','STE','fr',72,14,'#15803d','#ffffff','Geoffroy-Guichard',41900]
+];
+
+// AUTHENTIC 2026/27 KEY SQUADS ("Name|POS|OVR|AGE")
+const REAL_SQUADS = {
+  gs: ['Uğurcan Çakır|GK|82|30','Wilfried Singo|DEF|81|25','Davinson Sánchez|DEF|83|30','El Chadaille Bitshiabu|DEF|78|21','Eren Elmalı|DEF|77|26','Lucas Torreira|MID|83|30','Mario Lemina|MID|80|33','Lesley Ugochukwu|MID|79|22','İlkay Gündoğan|MID|82|36','Aleksey Batrakov|MID|79|21','Rafael Leão|FWD|85|27','Leroy Sané|FWD|84|30','Barış Alper Yılmaz|FWD|81|26','Yunus Akgün|FWD|79|26','Victor Osimhen|FWD|87|27','Deniz Gül|FWD|76|22'],
+  fb: ['Ederson|GK|85|33','Mert Günok|GK|78|37','Milan Škriniar|DEF|83|31','Nathan Aké|DEF|82|31','Jayden Oosterwolde|DEF|79|25','Archie Brown|DEF|78|24','Nélson Semedo|DEF|80|33','N\'Golo Kanté|MID|82|35','Mattéo Guendouzi|MID|82|27','İsmail Yüksek|MID|79|27','Marco Asensio|MID|82|30','Kerem Aktürkoğlu|FWD|81|28','Oğuz Aydın|FWD|78|26','Dorgeles Nene|FWD|78|23','Mason Greenwood|FWD|83|25','Romelu Lukaku|FWD|83|33','Vedat Muriqi|FWD|79|32'],
+  bjk: ['Alexander Nübel|GK|81|30','Doğan Alemdar|GK|76|24','Emmanuel Agbadou|DEF|79|29','Tiago Djaló|DEF|78|26','Amir Murillo|DEF|78|30','Rıdvan Yılmaz|DEF|77|25','Ümit Akdağ|DEF|75|23','Orkun Kökçü|MID|82|25','Wilfred Ndidi|MID|80|29','Salih Özcan|MID|78|28','Fabio Miretti|MID|78|23','Junior Olaitan|MID|75|24','Leandro Trossard|FWD|82|32','Ernest Poku|FWD|76|22','Václav Černý|FWD|78|29','Dušan Vlahović|FWD|83|26','Oh Hyeon-gyu|FWD|76|25'],
+  ts: ['André Onana|GK|81|30','Chibuike Nwaiwu|DEF|76|23','Arseniy Batagov|DEF|77|24','Wagner Pina|DEF|76|24','Mustafa Eskihellaç|DEF|75|29','Cenk Özkacar|DEF|76|26','Fabinho|MID|80|33','Tim Jabol-Folcarelli|MID|76|27','Ernest Muçi|MID|78|25','Ruslan Malinovskyi|MID|78|33','Mohamed Salah|FWD|86|34','Aral Şimşir|FWD|76|24','Noah Saviolo|FWD|74|21','Franculino|FWD|77|22','Paul Onuachu|FWD|79|32'],
+  rma: ['Thibaut Courtois|GK|88|34','Trent Alexander-Arnold|DEF|86|28','Ibrahima Konaté|DEF|85|27','Dean Huijsen|DEF|82|21','Marc Cucurella|DEF|83|28','Denzel Dumfries|DEF|83|30','Federico Valverde|MID|88|28','Jude Bellingham|MID|90|23','Eduardo Camavinga|MID|84|24','Bernardo Silva|MID|85|32','Arda Güler|MID|83|21','Vinícius Jr|FWD|91|26','Kylian Mbappé|FWD|91|28','Rodrygo|FWD|86|25'],
+  bar: ['Joan García|GK|83|25','Jules Koundé|DEF|85|28','Pau Cubarsí|DEF|83|19','João Cancelo|DEF|83|32','Alejandro Balde|DEF|83|23','Rodri|MID|89|30','Pedri|MID|88|24','Gavi|MID|85|22','Lamine Yamal|FWD|89|19','Raphinha|FWD|86|30','Anthony Gordon|FWD|84|25','Karim Adeyemi|FWD|82|24','Gabriel Jesus|FWD|82|29'],
+  mci: ['Gianluigi Donnarumma|GK|88|27','Joško Gvardiol|DEF|86|24','Rúben Dias|DEF|87|29','Marc Guéhi|DEF|84|26','Rayan Aït-Nouri|DEF|82|25','Enzo Fernández|MID|85|25','Elliot Anderson|MID|81|24','Phil Foden|MID|88|26','Rayan Cherki|MID|83|23','Antoine Semenyo|FWD|82|26','Iliman Ndiaye|FWD|81|26','Erling Haaland|FWD|91|26'],
+  ars: ['David Raya|GK|85|31','William Saliba|DEF|88|25','Gabriel Magalhães|DEF|86|28','Jurriën Timber|DEF|84|25','Riccardo Calafiori|DEF|83|24','Martín Zubimendi|MID|85|27','Declan Rice|MID|87|27','Martin Ødegaard|MID|88|28','Bruno Guimarães|MID|86|29','Bukayo Saka|FWD|88|25','Eberechi Eze|FWD|84|28','Viktor Gyökeres|FWD|86|28','Noni Madueke|FWD|81|24'],
+  liv: ['Alisson|GK|87|34','Jeremie Frimpong|DEF|84|26','Virgil van Dijk|DEF|87|35','Ronald Araújo|DEF|85|27','Milos Kerkez|DEF|82|23','Alexis Mac Allister|MID|86|28','Ryan Gravenberch|MID|84|24','Florian Wirtz|MID|89|23','Bradley Barcola|FWD|85|24','Hugo Ekitiké|FWD|83|24','Alexander Isak|FWD|88|27'],
+  che: ['Emiliano Martínez|GK|86|34','Reece James|DEF|84|27','Levi Colwill|DEF|83|23','Valentín Barco|DEF|80|22','Moisés Caicedo|MID|85|25','Cole Palmer|MID|88|24','Jamie Gittens|FWD|82|22','João Pedro|FWD|83|25','Pedro Neto|FWD|83|26'],
+  mun: ['Senne Lammens|GK|81|24','Leny Yoro|DEF|82|21','Matthijs de Ligt|DEF|84|27','Noussair Mazraoui|DEF|81|29','Kobbie Mainoo|MID|83|21','Bruno Fernandes|MID|86|32','Matheus Cunha|FWD|83|27','Joshua Zirkzee|FWD|81|25','Amad Diallo|FWD|82|24'],
+  bay: ['Manuel Neuer|GK|84|40','Jonathan Tah|DEF|85|30','Dayot Upamecano|DEF|84|28','Alphonso Davies|DEF|85|26','Nathaniel Brown|DEF|80|23','Joshua Kimmich|MID|87|31','Tom Bischof|MID|81|21','Jamal Musiala|MID|89|23','Michael Olise|FWD|86|25','Luis Díaz|FWD|85|29','Harry Kane|FWD|89|33'],
+  int: ['Josep Martínez|GK|82|28','Alessandro Bastoni|DEF|87|27','Manuel Akanji|DEF|84|31','John Stones|DEF|84|32','Federico Dimarco|DEF|85|29','Nicolò Barella|MID|87|29','Hakan Çalhanoğlu|MID|85|32','Curtis Jones|MID|82|25','Lautaro Martínez|FWD|88|29','Marcus Thuram|FWD|85|29','Pio Esposito|FWD|79|21'],
+  mil: ['Mike Maignan|GK|87|31','Fikayo Tomori|DEF|83|29','Malick Thiaw|DEF|81|25','Theo Hernández|DEF|86|29','Luka Modrić|MID|82|41','Adrien Rabiot|MID|83|31','Tijjani Reijnders|MID|85|28','Christian Pulisic|FWD|84|28','Gonçalo Ramos|FWD|83|25'],
+  juv: ['Guglielmo Vicario|GK|84|30','Bremer|DEF|86|29','Zeki Çelik|DEF|79|29','Andrea Cambiaso|DEF|83|26','Douglas Luiz|MID|83|28','Teun Koopmeiners|MID|84|28','Kenan Yıldız|FWD|84|21','Randal Kolo Muani|FWD|83|28','Nick Woltemade|FWD|81|24'],
+  nap: ['Alex Meret|GK|82|29','Alessandro Buongiorno|DEF|84|27','Giovanni Di Lorenzo|DEF|82|33','Kevin De Bruyne|MID|86|35','Sergej Milinković-Savić|MID|84|31','Scott McTominay|MID|83|30','Noa Lang|FWD|81|27','Rasmus Højlund|FWD|82|23'],
+  psg: ['Lucas Chevalier|GK|84|25','Achraf Hakimi|DEF|87|28','Ilya Zabarnyi|DEF|83|24','Willian Pacho|DEF|83|25','Nuno Mendes|DEF|86|24','Vitinha|MID|87|26','João Neves|MID|86|22','Maghnes Akliouche|MID|82|24','Ousmane Dembélé|FWD|87|29','Khvicha Kvaratskhelia|FWD|87|25','Ferran Torres|FWD|83|26'],
+  atm: ['Jan Oblak|GK|87|33','Dávid Hancko|DEF|83|29','Robin Le Normand|DEF|83|30','Johnny Cardoso|MID|81|25','Álex Baena|MID|84|25','Pablo Barrios|MID|82|23','Ademola Lookman|FWD|85|29','Julián Álvarez|FWD|87|26','Antoine Griezmann|FWD|84|35']
+};
+
+const NAME_POOLS = {
+  tr: [['Emre','Kaan','Mert','Kerem','Arda','Yusuf','Burak','Can','Efe','Berat','Okan','Umut','Taha','Furkan','Enes','Alper'],['Yılmaz','Kaya','Demir','Şahin','Çelik','Yıldız','Aydın','Öztürk','Arslan','Doğan','Kılıç','Aslan','Koç','Kurt','Özkan','Acar']],
+  it: [['Luca','Marco','Matteo','Andrea','Lorenzo','Davide','Simone','Federico','Alessandro','Niccolò','Giacomo','Filippo'],['Rossi','Russo','Ferrari','Esposito','Bianchi','Romano','Colombo','Ricci','Marino','Greco','Bruno','Gallo']],
+  en: [['Jack','Harry','Oliver','George','Charlie','James','Liam','Noah','Ethan','Mason','Callum','Ben'],['Smith','Jones','Taylor','Brown','Williams','Wilson','Davies','Evans','Thomas','Roberts','Walker','Wright']],
+  es: [['Carlos','Pablo','David','Alejandro','Diego','Javier','Sergio','Álvaro','Iker','Hugo','Adrián','Marcos'],['García','Rodríguez','González','Fernández','López','Martínez','Sánchez','Pérez','Gómez','Martín','Ruiz','Díaz']],
+  de: [['Lukas','Leon','Jonas','Felix','Julian','Niklas','Tim','Jan','Maximilian','Paul','Florian','Moritz'],['Müller','Schmidt','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Schulz','Hoffmann','Koch','Richter']],
+  fr: [['Lucas','Hugo','Léo','Gabriel','Raphaël','Arthur','Louis','Jules','Maël','Nathan','Théo','Enzo'],['Martin','Bernard','Thomas','Petit','Robert','Richard','Durand','Dubois','Moreau','Laurent','Simon','Michel']]
+};
+
+const FORMATIONS = {
+  '4-3-3': { GK: 1, DEF: 4, MID: 3, FWD: 3 },
+  '4-4-2': { GK: 1, DEF: 4, MID: 4, FWD: 2 },
+  '4-2-3-1': { GK: 1, DEF: 4, MID: 5, FWD: 1 },
+  '3-5-2': { GK: 1, DEF: 3, MID: 5, FWD: 2 },
+  '4-1-4-1': { GK: 1, DEF: 4, MID: 5, FWD: 1 },
+  '5-3-2': { GK: 1, DEF: 5, MID: 3, FWD: 2 }
+};
+
+const SPONSORS = [
+  { id: 'sp1', name: 'EuroFly Havayolları', base: 4500000, winBonus: 180000 },
+  { id: 'sp2', name: 'NovaTech Enerji', base: 3200000, winBonus: 260000 },
+  { id: 'sp3', name: 'Apex Global Bank', base: 5800000, winBonus: 90000 }
+];
+
+// 5. STATE & HELPERS
+let G = null;
+const UI = {
+  screen: 'start', // start | game | match
+  tab: 'home',     // home | squad | comp | transfer | club | museum
+  compTab: 'league',
+  selectedLeague: null,
+  euroTab: 'ucl',
+  euroSub: 'auto',
+  transferTab: 'market',
+  clubTab: 'overview',
+  selectedClubPick: 'gs',
+  selectedLeaguePick: 'tr',
+  swapIdx: null,
+  sound: true,
+  retro: false,
+  marketPos: 'ALL',
+  marketSearch: ''
+};
+let M = null; // Live match state
+let M_TIMER = null;
+
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function fmtMoney(v) {
+  const abs = Math.abs(v || 0);
+  const s = v < 0 ? '-' : '';
+  if (abs >= 1e6) return s + '€' + (abs / 1e6).toFixed(1) + 'M';
+  if (abs >= 1e3) return s + '€' + Math.round(abs / 1e3) + 'K';
+  return s + '€' + Math.round(abs);
+}
+function seasonLabel(y) { return `${y}/${String(y + 1).slice(-2)}`; }
+function clubBadge(c, size = 24) {
+  return `<span class="badge-crest" style="width:${size}px;height:${size}px;font-size:${Math.max(8, Math.round(size * 0.36))}px;background:linear-gradient(135deg,${c.c1} 50%,${c.c2} 50%);">${c.short.slice(0, 3)}</span>`;
+}
+function calcValue(ovr, age) {
+  let base = Math.pow(Math.max(1, ovr - 58), 2.35) * 42000;
+  if (age <= 22) base *= 1.35;
+  else if (age >= 32) base *= 0.45;
+  else if (age >= 29) base *= 0.72;
+  return Math.round(base / 100000) * 100000;
+}
+function calcWage(ovr) {
+  return Math.round(Math.pow(Math.max(1, ovr - 55), 2.1) * 140 / 1000) * 1000;
+}
+function showToast(msg) {
+  const r = document.getElementById('toast-root');
+  if (!r) return;
+  r.innerHTML = `<div class="toast">${msg}</div>`;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { r.innerHTML = ''; }, 2600);
+}
+function closeModal() { const r = document.getElementById('modal-root'); if (r) r.innerHTML = ''; }
+function openModal(html) {
+  const r = document.getElementById('modal-root');
+  if (r) r.innerHTML = `<div class="modal-bg" id="mbg"><div class="modal-box">${html}</div></div>`;
+}
+
+// 6. WORLD GENERATION
+let _pid = 1;
+function makePlayer(name, pos, ovr, age, clubId) {
+  const pot = clamp(ovr + (age <= 22 ? rand(4, 11) : age <= 26 ? rand(1, 4) : 0), ovr, 95);
+  return {
+    id: 'p' + (_pid++), name, pos, ovr, pot, age, clubId,
+    stamina: rand(88, 100), morale: rand(70, 88),
+    value: calcValue(ovr, age), wage: calcWage(ovr),
+    contract: rand(1, 4), goals: 0, assists: 0,
+    injured: 0, suspended: 0, delta: 0,
+    loanFrom: null, buyOption: 0, bosmanTo: null
+  };
+}
+
+function generateRoundRobin(ids) {
+  const arr = [...ids];
+  if (arr.length % 2 === 1) arr.push(null);
+  const n = arr.length, half = n / 2;
+  const rounds1 = [], rounds2 = [];
+  for (let r = 0; r < n - 1; r++) {
+    const r1 = [], r2 = [];
+    for (let i = 0; i < half; i++) {
+      const a = arr[i], b = arr[n - 1 - i];
+      if (a && b) {
+        if (r % 2 === 0) { r1.push({ h: a, a: b, hs: null, as: null }); r2.push({ h: b, a: a, hs: null, as: null }); }
+        else { r1.push({ h: b, a: a, hs: null, as: null }); r2.push({ h: a, a: b, hs: null, as: null }); }
       }
+    }
+    rounds1.push(r1); rounds2.push(r2);
+    arr.splice(1, 0, arr.pop());
+  }
+  return [...rounds1, ...rounds2];
+}
 
-      function getEuroLeagueTable(ec) {
-        if (!ec || !ec.teamIds || !ec.table) return [];
-        return [...ec.teamIds].sort((a, b) => {
-          const sa = ec.table[a], sb = ec.table[b];
-          return (sb.pts - sa.pts) || ((sb.gf - sb.ga) - (sa.gf - sa.ga)) || (sb.gf - sa.gf);
-        });
+function createNationalCups(clubs) {
+  const cups = {};
+  LEAGUES_META.forEach(lm => {
+    const ids = Object.values(clubs).filter(c => c.leagueId === lm.id).map(c => c.id).sort(() => Math.random() - 0.5);
+    const r16 = [];
+    for (let i = 0; i < 16; i += 2) r16.push({ h: ids[i], a: ids[i + 1], hs: null, as: null, w: null });
+    cups[lm.id] = { name: lm.cup, round: 0, rounds: [r16, [], [], []], winner: null };
+  });
+  return cups;
+}
+
+function createEuropeanCups(clubs, useStandings) {
+  // 24 teams per cup from 6 leagues: 4+4+4+4+4+4 = 24
+  const quotas = { en: [5, 4, 4], es: [5, 4, 4], it: [5, 4, 4], de: [4, 4, 4], fr: [3, 4, 4], tr: [2, 4, 4] };
+  const ucl = [], uel = [], uecl = [];
+  LEAGUES_META.forEach(lm => {
+    const list = Object.values(clubs).filter(c => c.leagueId === lm.id).sort((a, b) => {
+      if (useStandings) {
+        return (b.stats.pts - a.stats.pts) || ((b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga)) || (b.stats.gf - a.stats.gf) || (b.baseOvr - a.baseOvr);
       }
+      return b.baseOvr - a.baseOvr;
+    });
+    const [q1, q2, q3] = quotas[lm.id];
+    list.slice(0, q1).forEach(c => ucl.push(c.id));
+    list.slice(q1, q1 + q2).forEach(c => uel.push(c.id));
+    list.slice(q1 + q2, q1 + q2 + q3).forEach(c => uecl.push(c.id));
+  });
+  const makeEuro = (teamIds, name) => {
+    const sh = [...teamIds].slice(0, 24).sort(() => Math.random() - 0.5);
+    const lRounds = generateRoundRobin(sh).slice(0, 6).map(rd => rd.map(m => ({ h: m.h, a: m.a, hs: null, as: null, counted: false })));
+    const table = {};
+    sh.forEach(id => { table[id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; });
+    return { name, phase: 'league', teamIds: sh, table, leagueRounds: lRounds, round: 0, rounds: [[], [], [], []], winner: null };
+  };
+  return {
+    ucl: makeEuro(ucl, 'Şampiyonlar Ligi'),
+    uel: makeEuro(uel, 'Avrupa Ligi'),
+    uecl: makeEuro(uecl, 'Konferans Ligi')
+  };
+}
 
-      function advanceEuroLeagueRound(ec, roundIdx) {
-        if (!ec || ec.phase !== 'league' || !ec.leagueRounds || !ec.leagueRounds[roundIdx]) return;
-        const rd = ec.leagueRounds[roundIdx];
-        rd.forEach(m => {
-          if (m.hs === null) {
-            const res = simQuickMatch(m.h, m.a, false);
-            m.hs = res.hs; m.as = res.as;
-          }
-          if (!m.counted) {
-            const sh = ec.table[m.h], sa = ec.table[m.a];
-            if (sh && sa) {
-              sh.p++; sa.p++;
-              sh.gf += m.hs; sh.ga += m.as;
-              sa.gf += m.as; sa.ga += m.hs;
-              if (m.hs > m.as) { sh.w++; sh.pts += 3; sa.l++; }
-              else if (m.hs < m.as) { sa.w++; sa.pts += 3; sh.l++; }
-              else { sh.d++; sh.pts++; sa.d++; sa.pts++; }
-            }
-            m.counted = true;
-          }
-        });
+function createNewCareer(clubId) {
+  _pid = 1;
+  const clubs = {}, players = {}, leagues = {};
+  LEAGUES_META.forEach(lm => { leagues[lm.id] = { id: lm.id, name: lm.name, flag: lm.flag, clubIds: [], fixtures: [] }; });
 
-        if (roundIdx === 5 && ec.phase === 'league') {
-          const ranked = getEuroLeagueTable(ec);
-          const top16 = ranked.slice(0, 16);
-          const r16 = [];
-          for (let i = 0; i < 8; i++) {
-            r16.push({ h: top16[i], a: top16[15 - i], hs: null, as: null, w: null });
-          }
-          ec.rounds = [r16, [], [], []];
-          ec.round = 0;
-          ec.phase = 'ko';
+  CLUBS_DATA.forEach(d => {
+    const [id, name, short, leagueId, baseOvr, budgetM, c1, c2, stadium, cap] = d;
+    clubs[id] = {
+      id, name, short, leagueId, baseOvr, budget: budgetM * 1000000,
+      c1, c2, stadium, cap, squad: [],
+      stats: { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 },
+      facilities: { training: 1, youth: 1, stadium: 1 }
+    };
+    leagues[leagueId].clubIds.push(id);
 
-          if (G && ec.teamIds.includes(G.myClubId)) {
-            const myClub = G.clubs[G.myClubId];
-            if (top16.includes(G.myClubId)) {
-              G.news.unshift(`🎉 ${myClub.name}, ${ec.name} Lig Aşamasını ilk 16'da bitirerek Son 16'ya yükseldi!`);
-            } else {
-              G.news.unshift(`😔 ${myClub.name}, ${ec.name} Lig Aşamasında ilk 16 dışında kalarak Avrupa'ya veda etti.`);
-            }
-          }
-        }
+    const usedNames = new Set();
+    const real = REAL_SQUADS[id] || [];
+    const counts = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+    real.forEach(str => {
+      const [nm, pos, ovr, age] = str.split('|');
+      const p = makePlayer(nm, pos, +ovr, +age, id);
+      players[p.id] = p; clubs[id].squad.push(p.id);
+      usedNames.add(nm); counts[pos]++;
+    });
+
+    const pool = NAME_POOLS[leagueId] || NAME_POOLS.en;
+    const targets = { GK: 2, DEF: 6, MID: 5, FWD: 5 };
+    ['GK', 'DEF', 'MID', 'FWD'].forEach(pos => {
+      while (counts[pos] < targets[pos]) {
+        let nm = '', tries = 0;
+        do {
+          nm = pool[0][rand(0, pool[0].length - 1)] + ' ' + pool[1][rand(0, pool[1].length - 1)];
+          tries++;
+        } while (usedNames.has(nm) && tries < 25);
+        usedNames.add(nm);
+        const p = makePlayer(nm, pos, clamp(baseOvr + rand(-5, 3), 62, 88), rand(18, 32), id);
+        players[p.id] = p; clubs[id].squad.push(p.id);
+        counts[pos]++;
       }
+    });
+    // Sort squad to have best XI first
+    autoSortSquad(clubs[id], players, '4-3-3');
+  });
 
-      const CUP_WEEKS = [8, 16, 24, 31];
-      const EURO_LEAGUE_WEEKS = [3, 6, 9, 12, 15, 18];
-      const EURO_KO_WEEKS = [22, 26, 29, 32];
-<!-- ... existing code ... -->
-        compTab: 'league',
-        selectedLeagueView: null,
-        europeTab: 'ucl',
-        euroSubTab: 'auto',
-        transferTab: 'buy',
-<!-- ... existing code ... -->
-        if (typeof st.autoSub !== 'boolean') st.autoSub = true;
-        if (typeof st.autoPreMatch !== 'boolean') st.autoPreMatch = true;
-        if (st.europe) {
-          ['ucl', 'uel', 'uecl'].forEach(k => {
-            if (st.europe[k] && !st.europe[k].phase) st.europe[k].phase = 'ko';
-          });
-        }
-        return st;
+  // Free agents pool (18 players)
+  const freeAgents = [];
+  for (let i = 0; i < 18; i++) {
+    const pos = ['GK', 'DEF', 'MID', 'FWD'][i % 4];
+    const pool = NAME_POOLS[LEAGUES_META[i % 6].id];
+    const nm = pool[0][rand(0, pool[0].length - 1)] + ' ' + pool[1][rand(0, pool[1].length - 1)];
+    const p = makePlayer(nm, pos, rand(70, 81), rand(22, 33), null);
+    p.contract = 0; players[p.id] = p; freeAgents.push(p.id);
+  }
+
+  LEAGUES_META.forEach(lm => { leagues[lm.id].fixtures = generateRoundRobin(leagues[lm.id].clubIds); });
+
+  const myClub = clubs[clubId];
+  const capId = myClub.squad[0], penId = myClub.squad[10] || myClub.squad[0];
+
+  G = {
+    version: 6, season: 2026, week: 1, myClubId: clubId,
+    clubs, players, leagues, freeAgents,
+    cups: createNationalCups(clubs),
+    europe: createEuropeanCups(clubs, false),
+    tactics: {
+      formation: '4-3-3', mentality: 'balanced', pressing: 'normal',
+      passing: 'mixed', tempo: 'normal', captainId: capId, penTakerId: penId
+    },
+    staff: { assistant: 1, fitness: 1, gk: 1, doctor: 1 },
+    training: 'balanced',
+    sponsor: SPONSORS[0],
+    boardConf: 75,
+    autoSub: true,
+    watchlist: [],
+    incomingOffers: [],
+    youthCandidates: generateYouthBatch(myClub.leagueId, 1),
+    news: [`📣 ${myClub.name} teknik direktörlüğüne hoş geldin! 2026/27 sezonu başlıyor.`],
+    museum: { trophies: [], champions: [], topScorers: [], recordTransfer: null }
+  };
+  UI.selectedLeague = myClub.leagueId;
+  UI.screen = 'game';
+  UI.tab = 'home';
+  saveSlot(0);
+  render();
+}
+
+function generateYouthBatch(leagueId, youthLvl) {
+  const pool = NAME_POOLS[leagueId] || NAME_POOLS.en;
+  const list = [];
+  for (let i = 0; i < 4; i++) {
+    const pos = ['GK', 'DEF', 'MID', 'FWD'][i];
+    const nm = pool[0][rand(0, pool[0].length - 1)] + ' ' + pool[1][rand(0, pool[1].length - 1)];
+    const ovr = rand(60 + youthLvl * 2, 68 + youthLvl * 2);
+    const pot = clamp(ovr + rand(10, 20), 75, 94);
+    list.push({ id: 'y' + Math.random().toString(36).slice(2, 8), name: nm, pos, ovr, pot, age: rand(16, 18) });
+  }
+  return list;
+}
+
+function autoSortSquad(club, players, formKey) {
+  const req = FORMATIONS[formKey] || FORMATIONS['4-3-3'];
+  const all = club.squad.map(id => players[id]).filter(Boolean);
+  const avail = all.filter(p => !p.injured && !p.suspended);
+  const unavail = all.filter(p => p.injured || p.suspended);
+  const xi = [];
+  const used = new Set();
+  ['GK', 'DEF', 'MID', 'FWD'].forEach(pos => {
+    const cands = avail.filter(p => p.pos === pos && !used.has(p.id)).sort((a, b) => (b.ovr * (0.6 + b.stamina / 250)) - (a.ovr * (0.6 + a.stamina / 250)));
+    for (let i = 0; i < req[pos] && cands[i]; i++) { xi.push(cands[i].id); used.add(cands[i].id); }
+  });
+  avail.filter(p => !used.has(p.id)).sort((a, b) => b.ovr - a.ovr).forEach(p => {
+    if (xi.length < 11) { xi.push(p.id); used.add(p.id); }
+  });
+  const rest = [...avail.filter(p => !used.has(p.id)).sort((a, b) => b.ovr - a.ovr), ...unavail].map(p => p.id);
+  club.squad = [...xi, ...rest];
+}
+
+// 7. SAVE / LOAD
+function getAllSaves() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return [null, null, null];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [null, null, null];
+  } catch (e) { return [null, null, null]; }
+}
+function saveSlot(idx) {
+  if (!G) return;
+  try {
+    const saves = getAllSaves();
+    saves[idx] = { savedAt: Date.now(), clubName: G.clubs[G.myClubId].name, season: G.season, week: G.week, data: G };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(saves));
+  } catch (e) {}
+}
+function loadSlot(idx) {
+  try {
+    const saves = getAllSaves();
+    const s = saves[idx];
+    if (!s || !s.data || !s.data.clubs || !s.data.myClubId || !s.data.clubs[s.data.myClubId]) {
+      showToast('Kayıt bozuk veya boş.'); return;
+    }
+    G = s.data;
+    UI.selectedLeague = G.clubs[G.myClubId].leagueId;
+    UI.screen = 'game'; UI.tab = 'home';
+    render();
+    showToast('Kariyer yüklendi!');
+  } catch (e) { showToast('Kayıt yüklenemedi.'); }
+}
+
+// 8. TRANSFER WINDOW LOGIC
+function getTransferWindowStatus(week) {
+  if (week >= 1 && week <= 4) return { open: true, deadline: week === 4, label: week === 4 ? '🔥 YAZ TRANSFER SON GÜNÜ!' : `🟢 Yaz Transfer Dönemi Açık (H${week}/4)` };
+  if (week >= 19 && week <= 22) return { open: true, deadline: week === 22, label: week === 22 ? '🔥 KIŞ TRANSFER SON GÜNÜ!' : `🟢 Kış Transfer Dönemi Açık (H${week}/22)` };
+  return { open: false, deadline: false, label: week < 19 ? '🔒 Transfer Dönemi Kapalı (Kış: H19)' : '🔒 Transfer Dönemi Kapalı (Yeni Sezon)' };
+}
+
+// 9. MATCH SIMULATION & EUROPEAN/CUP PROGRESSION
+function getTeamStrength(clubId, isMyTeam) {
+  const c = G.clubs[clubId];
+  const xi = c.squad.slice(0, 11).map(id => G.players[id]).filter(Boolean);
+  if (!xi.length) return c.baseOvr;
+  let sum = 0;
+  xi.forEach(p => {
+    const stamF = 0.72 + (p.stamina / 100) * 0.28;
+    const morF = 0.92 + (p.morale / 100) * 0.12;
+    sum += p.ovr * stamF * morF;
+  });
+  let str = sum / xi.length;
+  if (isMyTeam) {
+    str += (G.staff.assistant - 1) * 0.7;
+    if (G.tactics.pressing === 'high') str += 0.8;
+    if (G.tactics.mentality === 'attacking') str += 0.6;
+  }
+  return str;
+}
+
+function simQuickMatch(hId, aId, allowDraw) {
+  const hs = getTeamStrength(hId, false) + 2.2;
+  const as = getTeamStrength(aId, false);
+  const diff = (hs - as) / 14;
+  let hg = Math.max(0, Math.round(rand(0, 3) + diff + (Math.random() - 0.5) * 1.4));
+  let ag = Math.max(0, Math.round(rand(0, 2) - diff + (Math.random() - 0.5) * 1.4));
+  hg = clamp(hg, 0, 6); ag = clamp(ag, 0, 5);
+  // Assign random scorers
+  const hc = G.clubs[hId], ac = G.clubs[aId];
+  for (let i = 0; i < hg; i++) {
+    const p = G.players[hc.squad[rand(6, 10)] || hc.squad[0]];
+    if (p) p.goals++;
+  }
+  for (let i = 0; i < ag; i++) {
+    const p = G.players[ac.squad[rand(6, 10)] || ac.squad[0]];
+    if (p) p.goals++;
+  }
+  let penWinner = null;
+  if (!allowDraw && hg === ag) penWinner = Math.random() < 0.52 ? hId : aId;
+  return { hs: hg, as: ag, penWinner };
+}
+
+function applyLeagueResult(hId, aId, hs, as) {
+  const hc = G.clubs[hId].stats, ac = G.clubs[aId].stats;
+  hc.p++; ac.p++; hc.gf += hs; hc.ga += as; ac.gf += as; ac.ga += hs;
+  if (hs > as) { hc.w++; hc.pts += 3; ac.l++; }
+  else if (hs < as) { ac.w++; ac.pts += 3; hc.l++; }
+  else { hc.d++; hc.pts++; ac.d++; ac.pts++; }
+}
+
+function getEuroLeagueTable(ec) {
+  return [...ec.teamIds].sort((a, b) => {
+    const sa = ec.table[a], sb = ec.table[b];
+    return (sb.pts - sa.pts) || ((sb.gf - sb.ga) - (sa.gf - sa.ga)) || (sb.gf - sa.gf);
+  });
+}
+
+function advanceEuroLeagueRound(ec, rIdx) {
+  if (!ec || ec.phase !== 'league' || !ec.leagueRounds[rIdx]) return;
+  ec.leagueRounds[rIdx].forEach(m => {
+    if (m.hs === null) {
+      const res = simQuickMatch(m.h, m.a, true);
+      m.hs = res.hs; m.as = res.as;
+    }
+    if (!m.counted) {
+      const sh = ec.table[m.h], sa = ec.table[m.a];
+      sh.p++; sa.p++; sh.gf += m.hs; sh.ga += m.as; sa.gf += m.as; sa.ga += m.hs;
+      if (m.hs > m.as) { sh.w++; sh.pts += 3; sa.l++; }
+      else if (m.hs < m.as) { sa.w++; sa.pts += 3; sh.l++; }
+      else { sh.d++; sh.pts++; sa.d++; sa.pts++; }
+      m.counted = true;
+    }
+  });
+  if (rIdx === 5 && ec.phase === 'league') {
+    const ranked = getEuroLeagueTable(ec);
+    const top16 = ranked.slice(0, 16);
+    const r16 = [];
+    for (let i = 0; i < 8; i++) r16.push({ h: top16[i], a: top16[15 - i], hs: null, as: null, w: null });
+    ec.rounds = [r16, [], [], []];
+    ec.round = 0; ec.phase = 'ko';
+    if (ec.teamIds.includes(G.myClubId)) {
+      const mc = G.clubs[G.myClubId];
+      if (top16.includes(G.myClubId)) G.news.unshift(`🎉 ${mc.name}, ${ec.name} Lig Aşamasını ilk 16'da bitirip Son 16'ya yükseldi!`);
+      else G.news.unshift(`😔 ${mc.name}, ${ec.name} Lig Aşamasında ilk 16 dışında kalarak elendi.`);
+    }
+  }
+}
+
+function advanceCupBracket(br) {
+  if (!br || br.winner) return;
+  const rd = br.rounds[br.round];
+  if (!rd || !rd.length) return;
+  const winners = [];
+  rd.forEach(m => {
+    if (m.hs === null) {
+      const res = simQuickMatch(m.h, m.a, false);
+      m.hs = res.hs; m.as = res.as;
+      m.w = res.penWinner || (m.hs > m.as ? m.h : m.a);
+    }
+    winners.push(m.w);
+  });
+  if (winners.length === 1) { br.winner = winners[0]; return; }
+  const next = [];
+  for (let i = 0; i < winners.length; i += 2) next.push({ h: winners[i], a: winners[i + 1], hs: null, as: null, w: null });
+  br.round++;
+  br.rounds[br.round] = next;
+}
+
+function getNextFixture() {
+  if (!G || G.week > TOTAL_WEEKS) return null;
+  const mc = G.clubs[G.myClubId];
+  const lg = G.leagues[mc.leagueId];
+  // 1. National Cup
+  const ci = CUP_WEEKS.indexOf(G.week);
+  if (ci >= 0) {
+    const cup = G.cups[mc.leagueId];
+    if (cup && cup.round === ci && cup.rounds[ci]) {
+      const m = cup.rounds[ci].find(x => (x.h === G.myClubId || x.a === G.myClubId) && x.hs === null);
+      if (m) return { type: 'cup', cupKey: mc.leagueId, round: ci, match: m, label: cup.name, knockout: true };
+    }
+  }
+  // 2. European League Phase
+  const eli = EURO_LEAGUE_WEEKS.indexOf(G.week);
+  if (eli >= 0) {
+    for (const ek of ['ucl', 'uel', 'uecl']) {
+      const ec = G.europe[ek];
+      if (ec && ec.phase === 'league' && ec.leagueRounds[eli]) {
+        const m = ec.leagueRounds[eli].find(x => (x.h === G.myClubId || x.a === G.myClubId) && x.hs === null);
+        if (m) return { type: 'europe', euroPhase: 'league', euroKey: ek, round: eli, match: m, label: `${ec.name} • Lig ${eli + 1}. Maç`, knockout: false };
       }
-<!-- ... existing code ... -->
-        const cupIdx = CUP_WEEKS.indexOf(G.week);
-        if (cupIdx >= 0) {
-          const cup = G.cups[mc.leagueId];
-          if (cup && cup.round === cupIdx && cup.rounds[cupIdx]) {
-            const m = cup.rounds[cupIdx].find(x => (x.h === G.myClubId || x.a === G.myClubId) && x.hs === null);
-            if (m) return { type: 'cup', cupKey: mc.leagueId, round: cupIdx, match: m, label: cup.name, knockout: true };
-          }
-        }
-        const eli = EURO_LEAGUE_WEEKS.indexOf(G.week);
-        if (eli >= 0) {
-          for (const ek of ['ucl', 'uel', 'uecl']) {
-            const ec = G.europe[ek];
-            if (ec && ec.phase === 'league' && ec.leagueRounds && ec.leagueRounds[eli]) {
-              const m = ec.leagueRounds[eli].find(x => (x.h === G.myClubId || x.a === G.myClubId) && x.hs === null);
-              if (m) return { type: 'europe', euroPhase: 'league', euroKey: ek, round: eli, match: m, label: `${ec.name} • Lig Aşaması ${eli + 1}. Maç`, knockout: false };
-            }
-          }
-        }
-        const eko = EURO_KO_WEEKS.indexOf(G.week);
-        if (eko >= 0) {
-          const rNames = ['Son 16', 'Çeyrek Final', 'Yarı Final', 'Final'];
-          for (const ek of ['ucl', 'uel', 'uecl']) {
-            const ec = G.europe[ek];
-            if (ec && ec.phase === 'ko' && ec.round === eko && ec.rounds[eko]) {
-              const m = ec.rounds[eko].find(x => (x.h === G.myClubId || x.a === G.myClubId) && x.hs === null);
-              if (m) return { type: 'europe', euroPhase: 'ko', euroKey: ek, round: eko, match: m, label: `${ec.name} • ${rNames[eko]}`, knockout: true };
-            }
-          }
-        }
-        const round = lg.fixtures[G.week - 1];
-<!-- ... existing code ... -->
-          const ci = CUP_WEEKS.indexOf(G.week);
-          if (ci >= 0) LEAGUES_META.forEach(lm => { if (G.cups[lm.id].round === ci) advanceCupBracket(G.cups[lm.id]); });
-          const eli = EURO_LEAGUE_WEEKS.indexOf(G.week);
-          if (eli >= 0) ['ucl', 'uel', 'uecl'].forEach(k => advanceEuroLeagueRound(G.europe[k], eli));
-          const eko = EURO_KO_WEEKS.indexOf(G.week);
-          if (eko >= 0) ['ucl', 'uel', 'uecl'].forEach(k => { if (G.europe[k].phase === 'ko' && G.europe[k].round === eko) advanceCupBracket(G.europe[k]); });
+    }
+  }
+  // 3. European Knockouts
+  const eko = EURO_KO_WEEKS.indexOf(G.week);
+  if (eko >= 0) {
+    const rNames = ['Son 16', 'Çeyrek Final', 'Yarı Final', 'Final'];
+// 10. LIVE & QUICK-SIM MATCH ENGINE (TEXT COMMENTARY, iOS-SAFE)
+function createMatchState(fix, talkBoost, talkMsg) {
+  const hClub = G.clubs[fix.match.h], aClub = G.clubs[fix.match.a];
+  const kits = resolveMatchKits(hClub, aClub);
+  const isHome = fix.match.h === G.myClubId;
+  return {
+    fix, hId: fix.match.h, aId: fix.match.a, isHome, kits,
+    min: 0, hs: 0, as: 0, hShots: 0, aShots: 0, hPoss: 50,
+    speed: 1, paused: false, htDone: false, finished: false,
+    subsUsed: 0, yellows: {}, talkBoost,
+    log: [`0' 📢 ${talkMsg}`]
+  };
+}
 
-          weeklyMaintenance();
-          G.week++;
-        } else if (fix.type === 'cup') {
-          fix.match.hs = M.hs; fix.match.as = M.as;
-          fix.match.w = M.penWinner || (M.hs > M.as ? M.hId : M.aId);
-          advanceCupBracket(G.cups[fix.cupKey]);
-          if (G.cups[fix.cupKey].winner === G.myClubId) {
-            G.career.trophies.push(`${seasonLabel(G.season)} ${G.cups[fix.cupKey].name}`);
-            myClub.budget += 4000000; G.finances.prize += 4000000;
-            showToast(`🏆 ${G.cups[fix.cupKey].name} ŞAMPİYONUSUN! (+€4M)`);
-          }
-        } else if (fix.type === 'europe') {
-          fix.match.hs = M.hs; fix.match.as = M.as;
-          if (fix.euroPhase === 'league') {
-            const winBonus = fix.euroKey === 'ucl' ? 1500000 : fix.euroKey === 'uel' ? 800000 : 400000;
-            if (myGoals > oppGoals) { myClub.budget += winBonus; G.finances.prize += winBonus; }
-            else if (myGoals === oppGoals) { const db = Math.round(winBonus * 0.35); myClub.budget += db; G.finances.prize += db; }
-            ['ucl', 'uel', 'uecl'].forEach(k => advanceEuroLeagueRound(G.europe[k], fix.round));
-          } else {
-            fix.match.w = M.penWinner || (M.hs > M.as ? M.hId : M.aId);
-            ['ucl', 'uel', 'uecl'].forEach(k => {
-              if (G.europe[k].phase === 'ko' && G.europe[k].round === fix.round) advanceCupBracket(G.europe[k]);
-            });
-            if (G.europe[fix.euroKey].winner === G.myClubId) {
-              G.career.trophies.push(`${seasonLabel(G.season)} ${G.europe[fix.euroKey].name}`);
-              myClub.budget += 18000000; G.finances.prize += 18000000;
-              showToast(`🏆 ${G.europe[fix.euroKey].name} ŞAMPİYONUSUN! (+€18M)`);
-            }
-          }
-        }
-<!-- ... existing code ... -->
-        // Determine next season's European qualifiers from actual league standings before stats reset
-        const nextEurope = createEuropeanCups(G.clubs, true);
+function startMatchFlow() {
+  const fix = getNextFixture();
+  if (!fix) return;
+  if (fix.type === 'bye') {
+    advanceWeekBackground();
+    showToast('Hafta tamamlandı.');
+    render();
+    return;
+  }
+  // Pre-match auto protection for injured/suspended starters
+  const mc = G.clubs[G.myClubId];
+  const bad = mc.squad.slice(0, 11).some(id => G.players[id] && (G.players[id].injured > 0 || G.players[id].suspended > 0));
+  if (bad) {
+    autoSortSquad(mc, G.players, G.tactics.formation);
+    showToast('🩺 Sakat/cezalı oyuncular ilk 11\'den otomatik çıkarıldı.');
+  }
+  // Pre-match team talk modal
+  openModal(`
+    <h3 style="margin:0 0 6px;">🎙️ Maç Öncesi Konuşma</h3>
+    <div class="small muted" style="margin-bottom:10px;">${fix.label} — ${G.clubs[fix.match.h].name} vs ${G.clubs[fix.match.a].name}</div>
+    <div style="display:flex;flex-direction:column;gap:7px;">
+      <button class="btn btn-primary" onclick="window._launchMatch(1.04,'🔥 Takım sahaya ateşli çıkıyor!')">🔥 "Taraftarımız için savaşın!" (+Hücum/Moral)</button>
+      <button class="btn btn-blue" onclick="window._launchMatch(1.02,'🧠 Takım sakin ve disiplinli.')">🧠 "Planımıza sadık kalın, sakin oynayın." (+Denge)</button>
+      <button class="btn" onclick="window._launchMatch(1.00,'🤝 Oyuncular rahatladı.')">🤝 "Üzerinizde baskı yok, keyif alın." (Normal)</button>
+    </div>
+  `);
+}
 
-        // Age players, grow/decline, retire & regen
-<!-- ... existing code ... -->
-        LEAGUES_META.forEach(l => { G.leagues[l.id].fixtures = generateRoundRobin(G.leagues[l.id].clubIds); });
-        G.cups = createNationalCups(G.clubs);
-        G.europe = nextEurope;
-        autoSave();
-<!-- ... existing code ... -->
-        } else if (UI.compTab === 'cup') {
-          const br = G.cups[G.clubs[G.myClubId].leagueId];
-          const rNames = ['Son 16', 'Çeyrek Final', 'Yarı Final', 'Final'];
-          body = `
-            <div style="font-weight:800;margin-bottom:8px;">${br.name} ${br.winner ? `• 🏆 Şampiyon: ${G.clubs[br.winner].name}` : ''}</div>
-            ${br.rounds.map((rd, ri) => rd && rd.length ? `
-              <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:8px 0 4px;">${rNames[ri] || 'Tur'}</div>
-              <div style="display:flex;flex-direction:column;gap:5px;">
-                ${rd.map(m => `<div class="player-row" style="cursor:default;">
-                  <span style="font-weight:${m.w === m.h ? '800' : '500'};">${G.clubs[m.h].short}</span>
-                  <span class="pill tabular">${m.hs === null ? 'vs' : `${m.hs} - ${m.as}`}</span>
-                  <span style="font-weight:${m.w === m.a ? '800' : '500'};">${G.clubs[m.a].short}</span>
-                </div>`).join('')}
-              </div>` : '').join('')}`;
-        } else if (UI.compTab === 'europe') {
-          const br = G.europe[UI.europeTab];
-          const hasLeague = !!(br && br.leagueRounds && br.table);
-          const activeSub = UI.euroSubTab === 'auto' ? (hasLeague && br.phase === 'league' ? 'league' : 'ko') : UI.euroSubTab;
-          const rNames = ['Son 16', 'Çeyrek Final', 'Yarı Final', 'Final'];
+function quickSimCurrentMatch() {
+  const fix = getNextFixture();
+  if (!fix) return;
+  if (fix.type === 'bye') {
+    advanceWeekBackground();
+    showToast('Hafta tamamlandı.');
+    render();
+    return;
+  }
+  const mc = G.clubs[G.myClubId];
+  const bad = mc.squad.slice(0, 11).some(id => G.players[id] && (G.players[id].injured > 0 || G.players[id].suspended > 0));
+  if (bad) autoSortSquad(mc, G.players, G.tactics.formation);
 
-          let euroContent = '';
-          if (activeSub === 'league' && hasLeague) {
-            const ranked = getEuroLeagueTable(br);
-            const myMatches = br.leagueRounds.map((rd, idx) => {
-              const m = rd.find(x => x.h === G.myClubId || x.a === G.myClubId);
-              return m ? { idx: idx + 1, week: EURO_LEAGUE_WEEKS[idx], m } : null;
-            }).filter(Boolean);
+  M = createMatchState(fix, 1.01, '⚡ Hızlı simülasyon başlatıldı.');
+  while (!M.finished && M.min < 90) simMatchMinute(true);
 
-            euroContent = `
-              ${myMatches.length ? `
-                <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-bottom:5px;">SENİN AVRUPA MAÇLARIN (6 MAÇ)</div>
-                <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;">
-                  ${myMatches.map(({ idx, week, m }) => `
-                    <div class="player-row" style="cursor:default;padding:6px 9px;">
-                      <span style="font-size:11px;color:var(--text-muted);">H${week} • ${idx}.M</span>
-                      <span style="font-weight:700;font-size:12px;">${G.clubs[m.h].short} ${m.hs === null ? 'vs' : `${m.hs}-${m.as}`} ${G.clubs[m.a].short}</span>
-                    </div>`).join('')}
-                </div>` : ''}
-              <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">İlk <strong>16 takım</strong> Son 16 eleme turuna yükselir (mavi çizgi).</div>
-              <div class="table-wrap"><table>
-                <thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr></thead>
-                <tbody>${ranked.map((cid, i) => {
-                  const c = G.clubs[cid], s = br.table[cid];
-                  return `<tr class="${cid === G.myClubId ? 'my-row' : ''} ${i < 16 ? 'zone-ucl' : ''}">
-                    <td>${i + 1}</td>
-                    <td><div style="display:flex;align-items:center;gap:6px;">${clubCrest(c, 18)}<span>${c.name}</span></div></td>
-                    <td class="tabular">${s.p}</td><td class="tabular">${s.w}</td>
-                    <td class="tabular">${s.d}</td><td class="tabular">${s.l}</td>
-                    <td class="tabular">${s.gf - s.ga}</td><td class="tabular"><strong>${s.pts}</strong></td>
-                  </tr>`;
-                }).join('')}</tbody>
-              </table></div>`;
-          } else {
-            const hasKo = br.rounds && br.rounds[0] && br.rounds[0].length > 0;
-            euroContent = hasKo ? br.rounds.map((rd, ri) => rd && rd.length ? `
-              <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:8px 0 4px;">${rNames[ri] || 'Tur'}</div>
-              <div style="display:flex;flex-direction:column;gap:5px;">
-                ${rd.map(m => `<div class="player-row" style="cursor:default;">
-                  <span style="font-weight:${m.w === m.h ? '800' : '500'};">${G.clubs[m.h].short}</span>
-                  <span class="pill tabular">${m.hs === null ? 'vs' : `${m.hs} - ${m.as}`}</span>
-                  <span style="font-weight:${m.w === m.a ? '800' : '500'};">${G.clubs[m.a].short}</span>
-                </div>`).join('')}
-              </div>` : '').join('') : `<div style="color:var(--text-muted);font-size:12.5px;padding:8px 0;">Eleme turları, 18. haftadaki Lig Aşaması tamamlandıktan sonra ilk 16 takım arasında kura ile başlayacak.</div>`;
-          }
+  const hc = G.clubs[M.hId], ac = G.clubs[M.aId];
+  const summary = {
+    label: fix.label, hc, ac, kits: M.kits,
+    hs: M.hs, as: M.as, penWinner: M.penWinner,
+    hShots: M.hShots, aShots: M.aShots, hPoss: M.hPoss,
+    subsUsed: M.subsUsed, log: [...M.log]
+  };
+  playSfx('whistle');
+  finishMatchAndExit();
 
-          body = `
-            <div class="tabs" style="margin-bottom:8px;">
-              <button class="tab-btn ${UI.europeTab === 'ucl' ? 'active' : ''}" data-eut="ucl">🏆 Şampiyonlar Ligi</button>
-              <button class="tab-btn ${UI.europeTab === 'uel' ? 'active' : ''}" data-eut="uel">🟠 Avrupa Ligi</button>
-              <button class="tab-btn ${UI.europeTab === 'uecl' ? 'active' : ''}" data-eut="uecl">🟢 Konferans</button>
+  openModal(`
+    <h3 style="margin:0 0 6px;">⚡ Maç Sonucu</h3>
+    <div class="xs muted" style="margin-bottom:8px;">${summary.label}</div>
+    <div class="grid-3" style="align-items:center;text-align:center;margin-bottom:8px;">
+      <div class="flex" style="justify-content:center;gap:5px;"><span class="kit-dot" style="background:${summary.kits.home};"></span><span class="bold trunc">${summary.hc.short}</span></div>
+      <div style="font-size:24px;font-weight:900;" class="tabular">${summary.hs} - ${summary.as}</div>
+      <div class="flex" style="justify-content:center;gap:5px;"><span class="bold trunc">${summary.ac.short}</span><span class="kit-dot" style="background:${summary.kits.away};"></span></div>
+    </div>
+    ${summary.penWinner ? `<div class="banner open" style="text-align:center;">🎯 Penaltılarda Kazanan: ${G.clubs[summary.penWinner].name}</div>` : ''}
+    <div class="flex-between xs muted" style="margin-bottom:8px;">
+      <span>Şut: ${summary.hShots} - ${summary.aShots}</span>
+      <span>Topla: %${summary.hPoss} - %${100 - summary.hPoss}</span>
+      <span>Değ: ${summary.subsUsed}/5</span>
+    </div>
+    <div class="log-box" style="max-height:190px;min-height:90px;margin-bottom:10px;">
+      ${summary.log.slice(0, 20).map(l => `<div>${l}</div>`).join('')}
+    </div>
+    <button class="btn btn-primary btn-block" onclick="window._closeMod()">Devam Et</button>
+  `);
+}
+
+window._launchMatch = function(talkBoost, talkMsg) {
+  closeModal();
+  const fix = getNextFixture();
+  if (!fix || fix.type === 'bye') return;
+  M = createMatchState(fix, talkBoost, talkMsg);
+  UI.screen = 'match';
+  playSfx('whistle');
+  renderMatchShell();
+  startMatchTimer();
+};
+
+function startMatchTimer() {
+  clearInterval(M_TIMER);
+  const ms = M.speed === 1 ? 340 : M.speed === 2 ? 170 : 75;
+  M_TIMER = setInterval(matchTick, ms);
+}
+
+function simMatchMinute(isInstant) {
+  M.min++;
+  const mc = G.clubs[G.myClubId];
+
+  // Stamina drain
+  const drain = G.tactics.pressing === 'high' ? 0.42 : G.tactics.pressing === 'low' ? 0.22 : 0.32;
+  mc.squad.slice(0, 11).forEach(id => {
+    const p = G.players[id];
+    if (p) p.stamina = Math.max(25, p.stamina - drain);
+  });
+
+  // Half-time
+  if (M.min === 45 && !M.htDone) {
+    M.htDone = true;
+    M.log.unshift(`45' ⏸️ İlk yarı sona erdi (${M.hs} - ${M.as}).`);
+    if (!isInstant) {
+      M.paused = true;
+      playSfx('whistle');
+      updateMatchLiveUI();
+      openModal(`
+        <h3 style="margin:0 0 6px;">⏸️ Devre Arası Konuşması (${M.hs} - ${M.as})</h3>
+        <div class="small muted" style="margin-bottom:10px;">İkinci yarı için takımına mesaj ver:</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <button class="btn btn-primary" onclick="window._htTalk(1.05,'🔥 Devre arası konuşması takımı ateşledi!')">🔥 "Daha agresif oynayın, bu maç bizim!"</button>
+          <button class="btn btn-blue" onclick="window._htTalk(1.02,'🛡️ Savunma disiplini artırıldı.')">🛡️ "Kontrollü oynayın, açık vermeyin."</button>
+          <button class="btn" onclick="window._htTalk(1.00,'👏 İlk yarıdaki oyun beğenildi.')">👏 "İyi gidiyorsunuz, aynı tempoda devam."</button>
+        </div>
+      `);
+      return true;
+    }
+  }
+
+  // Simulate minute event
+  const hStr = getTeamStrength(M.hId, M.isHome) * (M.isHome ? M.talkBoost : 1) + 1.8;
+  const aStr = getTeamStrength(M.aId, !M.isHome) * (!M.isHome ? M.talkBoost : 1);
+  M.hPoss = clamp(Math.round(50 + (hStr - aStr) * 1.4 + rand(-4, 4)), 30, 70);
+
+  if (Math.random() < 0.14) {
+    const hAtk = Math.random() < (hStr / (hStr + aStr));
+    const attId = hAtk ? M.hId : M.aId;
+    const attClub = G.clubs[attId];
+    if (hAtk) M.hShots++; else M.aShots++;
+    const goalProb = 0.24 + (hAtk ? (hStr - aStr) : (aStr - hStr)) * 0.008;
+    const isPen = Math.random() < 0.07;
+
+    if (isPen) {
+      let taker = null;
+      if (attId === G.myClubId) taker = G.players[G.tactics.penTakerId] || G.players[attClub.squad[10]];
+      else taker = G.players[attClub.squad[10]] || G.players[attClub.squad[9]];
+      if (Math.random() < 0.78) {
+        if (hAtk) M.hs++; else M.as++;
+        if (taker) taker.goals++;
+        M.log.unshift(`${M.min}' ⚽ PENALTI GOLÜ! ${taker ? taker.name : attClub.short} (${attClub.short})`);
+        if (!isInstant) playSfx('goal');
+      } else {
+        M.log.unshift(`${M.min}' 🧤 Penaltı kaçtı! (${taker ? taker.name : attClub.short})`);
+      }
+    } else if (Math.random() < goalProb) {
+      if (hAtk) M.hs++; else M.as++;
+      const scorer = G.players[attClub.squad[rand(6, 10)] || attClub.squad[0]];
+      if (scorer) scorer.goals++;
+      M.log.unshift(`${M.min}' ⚽ GOOOL! ${scorer ? scorer.name : attClub.short} (${attClub.short})`);
+      if (!isInstant) playSfx('goal');
+    } else if (Math.random() < 0.35) {
+      M.log.unshift(`${M.min}' 🎯 ${attClub.short} tehlikeli geldi, kaleci çıkardı!`);
+    }
+  } else if (Math.random() < 0.025) {
+    const cId = Math.random() < 0.5 ? M.hId : M.aId;
+    const p = G.players[G.clubs[cId].squad[rand(1, 10)]];
+    if (p) {
+      if (Math.random() < 0.22 && cId === G.myClubId) {
+        p.injured = rand(1, 3);
+        M.log.unshift(`${M.min}' 🚑 ${p.name} sakatlandı!`);
+      } else {
+        M.yellows[p.id] = (M.yellows[p.id] || 0) + 1;
+        M.log.unshift(`${M.min}' 🟨 ${p.name} sarı kart gördü.`);
+      }
+    }
+  }
+
+  // Smart Auto-Sub
+  if (G.autoSub && M.subsUsed < 5 && M.min >= 52 && M.min % 6 === 0) {
+    runSmartAutoSub();
+  }
+
+  // End of match
+  if (M.min >= 90) {
+    M.finished = true;
+    if (!isInstant) {
+      clearInterval(M_TIMER);
+      playSfx('whistle');
+    }
+    if (M.fix.knockout && M.hs === M.as) {
+      M.penWinner = Math.random() < 0.52 ? M.hId : M.aId;
+      M.log.unshift(`90' 🎯 Penaltılarda kazanan: ${G.clubs[M.penWinner].name}!`);
+    } else {
+      M.log.unshift(`90' 🏁 Maç sona erdi! (${M.hs} - ${M.as})`);
+    }
+    if (!isInstant) {
+      const doneBtn = document.getElementById('m-finish-btn');
+      if (doneBtn) doneBtn.style.display = 'inline-flex';
+      const qBtn = document.getElementById('m-qsim-btn');
+      if (qBtn) qBtn.style.display = 'none';
+    }
+  }
+  return false;
+}
+
+function matchTick() {
+  if (!M || M.paused || M.finished) return;
+  const pausedAtHt = simMatchMinute(false);
+  if (!pausedAtHt) updateMatchLiveUI();
+}
+
+function fastFinishLiveMatch() {
+  if (!M || M.finished) return;
+  clearInterval(M_TIMER);
+  M.paused = false;
+  while (!M.finished && M.min < 90) simMatchMinute(true);
+  playSfx('whistle');
+  const doneBtn = document.getElementById('m-finish-btn');
+  if (doneBtn) doneBtn.style.display = 'inline-flex';
+  const qBtn = document.getElementById('m-qsim-btn');
+  if (qBtn) qBtn.style.display = 'none';
+  updateMatchLiveUI();
+}
+
+window._htTalk = function(boost, msg) {
+  closeModal();
+  if (!M) return;
+  M.talkBoost = boost;
+  M.log.unshift(`46' 🎙️ ${msg}`);
+  M.paused = false;
+  updateMatchLiveUI();
+};
+
+function runSmartAutoSub() {
+  const mc = G.clubs[G.myClubId];
+  const xi = mc.squad.slice(0, 11).map(id => G.players[id]).filter(Boolean);
+  const bench = mc.squad.slice(11).map(id => G.players[id]).filter(p => p && !p.injured && !p.suspended);
+  if (!bench.length) return;
+  // Find player needing sub: injured, stamina < 60, or yellow carded & tired
+  const outP = xi.find(p => p.injured > 0) ||
+               xi.filter(p => p.pos !== 'GK' && p.stamina < 60).sort((a, b) => a.stamina - b.stamina)[0] ||
+               xi.find(p => p.pos !== 'GK' && M.yellows[p.id] && p.stamina < 72);
+  if (!outP) return;
+  const inP = bench.filter(p => p.pos === outP.pos).sort((a, b) => b.ovr - a.ovr)[0] ||
+              bench.filter(p => p.pos !== 'GK').sort((a, b) => b.ovr - a.ovr)[0];
+  if (!inP) return;
+  const iOut = mc.squad.indexOf(outP.id), iIn = mc.squad.indexOf(inP.id);
+  mc.squad[iOut] = inP.id; mc.squad[iIn] = outP.id;
+  M.subsUsed++;
+  M.log.unshift(`${M.min}' 🤖 Oto Değişiklik: ${outP.name} 🔻 → ${inP.name} 🔺`);
+}
+
+function openSubModal() {
+  if (!M || M.finished || M.subsUsed >= 5) return;
+  M.paused = true;
+  const mc = G.clubs[G.myClubId];
+  const xi = mc.squad.slice(0, 11).map(id => G.players[id]).filter(Boolean);
+  const bench = mc.squad.slice(11).map(id => G.players[id]).filter(p => p && !p.injured && !p.suspended);
+  openModal(`
+    <h3 style="margin:0 0 8px;">🔄 Oyuncu Değişikliği (${M.subsUsed}/5)</h3>
+    <div class="small muted" style="margin-bottom:6px;">Çıkacak Oyuncu:</div>
+    <select id="sub-out" style="margin-bottom:10px;">
+      ${xi.map(p => `<option value="${p.id}">[${p.pos}] ${p.name} (OVR ${p.ovr} • %${Math.round(p.stamina)}${p.injured ? ' 🚑' : ''})</option>`).join('')}
+    </select>
+    <div class="small muted" style="margin-bottom:6px;">Girecek Oyuncu:</div>
+    <select id="sub-in" style="margin-bottom:12px;">
+      ${bench.map(p => `<option value="${p.id}">[${p.pos}] ${p.name} (OVR ${p.ovr} • %${Math.round(p.stamina)})</option>`).join('')}
+    </select>
+    <div class="grid-2">
+      <button class="btn" onclick="window._cancelSub()">İptal</button>
+      <button class="btn btn-primary" onclick="window._confirmSub()">Değiştir</button>
+    </div>
+  `);
+}
+window._cancelSub = function() { closeModal(); if (M && !M.finished) M.paused = false; };
+window._confirmSub = function() {
+  const outSel = document.getElementById('sub-out');
+  const inSel = document.getElementById('sub-in');
+  if (!outSel || !inSel || !M) { closeModal(); return; }
+  const outId = outSel.value, inId = inSel.value;
+  closeModal();
+  const mc = G.clubs[G.myClubId];
+  const iOut = mc.squad.indexOf(outId), iIn = mc.squad.indexOf(inId);
+  if (iOut >= 0 && iIn >= 0) {
+    mc.squad[iOut] = inId; mc.squad[iIn] = outId;
+    M.subsUsed++;
+    M.log.unshift(`${M.min}' 🔄 Değişiklik: ${G.players[outId].name} 🔻 → ${G.players[inId].name} 🔺`);
+  }
+  M.paused = false;
+  updateMatchLiveUI();
+};
+
+function finishMatchAndExit() {
+  clearInterval(M_TIMER);
+  const fix = M.fix, mc = G.clubs[G.myClubId];
+  const myG = M.isHome ? M.hs : M.as, oppG = M.isHome ? M.as : M.hs;
+  if (myG > oppG) {
+    G.boardConf = clamp(G.boardConf + 3, 10, 100);
+    mc.budget += G.sponsor.winBonus;
+  } else if (myG < oppG) {
+    G.boardConf = clamp(G.boardConf - 4, 10, 100);
+  }
+
+  if (fix.type === 'league') {
+    fix.match.hs = M.hs; fix.match.as = M.as;
+    applyLeagueResult(M.hId, M.aId, M.hs, M.as);
+    advanceWeekBackground();
+  } else if (fix.type === 'cup') {
+    fix.match.hs = M.hs; fix.match.as = M.as;
+    fix.match.w = M.penWinner || (M.hs > M.as ? M.hId : M.aId);
+    advanceCupBracket(G.cups[fix.cupKey]);
+    if (G.cups[fix.cupKey].winner === G.myClubId) {
+      G.museum.trophies.push(`${seasonLabel(G.season)} ${G.cups[fix.cupKey].name}`);
+      mc.budget += 4000000;
+      showToast(`🏆 ${G.cups[fix.cupKey].name} ŞAMPİYONUSUN! (+€4M)`);
+    }
+    if (G.week > 30) advanceWeekBackground();
+  } else if (fix.type === 'europe') {
+    fix.match.hs = M.hs; fix.match.as = M.as;
+    if (fix.euroPhase === 'league') {
+      const bonus = fix.euroKey === 'ucl' ? 1500000 : fix.euroKey === 'uel' ? 800000 : 400000;
+      if (myG > oppG) mc.budget += bonus;
+      else if (myG === oppG) mc.budget += Math.round(bonus * 0.35);
+      ['ucl', 'uel', 'uecl'].forEach(k => advanceEuroLeagueRound(G.europe[k], fix.round));
+    } else {
+      fix.match.w = M.penWinner || (M.hs > M.as ? M.hId : M.aId);
+      ['ucl', 'uel', 'uecl'].forEach(k => { if (G.europe[k].phase === 'ko' && G.europe[k].round === fix.round) advanceCupBracket(G.europe[k]); });
+      if (G.europe[fix.euroKey].winner === G.myClubId) {
+        G.museum.trophies.push(`${seasonLabel(G.season)} ${G.europe[fix.euroKey].name}`);
+        mc.budget += 18000000;
+        showToast(`🏆 ${G.europe[fix.euroKey].name} ŞAMPİYONUSUN! (+€18M)`);
+      }
+      if (G.week > 30) advanceWeekBackground();
+    }
+  }
+  M = null;
+  UI.screen = 'game';
+  saveSlot(0);
+  render();
+}
+
+function renderMatchShell() {
+  const hc = G.clubs[M.hId], ac = G.clubs[M.aId];
+  document.getElementById('app').innerHTML = `
+    <div class="card">
+      <div class="flex-between xs muted" style="margin-bottom:6px;">
+        <span>${M.fix.label}</span>
+        <span id="m-min" class="pill tabular">0'</span>
+      </div>
+      <div class="grid-3" style="align-items:center;text-align:center;margin-bottom:8px;">
+        <div class="min0">
+          <div class="flex" style="justify-content:center;gap:5px;">
+            <span class="kit-dot" style="background:${M.kits.home};"></span>
+            <span class="bold trunc">${hc.short}</span>
+          </div>
+        </div>
+        <div id="m-score" style="font-size:26px;font-weight:900;" class="tabular">0 - 0</div>
+        <div class="min0">
+          <div class="flex" style="justify-content:center;gap:5px;">
+            <span class="bold trunc">${ac.short}</span>
+            <span class="kit-dot" style="background:${M.kits.away};"></span>
+          </div>
+        </div>
+      </div>
+      <div class="bar" style="margin-bottom:8px;"><div id="m-prog" style="width:0%"></div></div>
+      <div id="m-stats" class="flex-between xs muted" style="margin-bottom:8px;">
+        <span>Şut: 0 - 0</span><span>Topla Oynama: %50 - %50</span><span>Değişiklik: 0/5</span>
+      </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <select id="m-ment">
+          <option value="defensive" ${G.tactics.mentality === 'defensive' ? 'selected' : ''}>🛡️ Savunma</option>
+          <option value="balanced" ${G.tactics.mentality === 'balanced' ? 'selected' : ''}>⚖️ Dengeli</option>
+          <option value="attacking" ${G.tactics.mentality === 'attacking' ? 'selected' : ''}>⚔️ Hücum</option>
+        </select>
+        <button class="btn btn-sm" id="m-sub-btn">🔄 Değişiklik</button>
+        <button class="btn btn-sm" id="m-spd-btn">⏩ Hız: 1x</button>
+      </div>
+      <div class="flex-between" style="margin-bottom:8px;">
+        <label class="xs flex" style="cursor:pointer;">
+          <input type="checkbox" id="m-autosub" ${G.autoSub ? 'checked' : ''}> 🤖 Oto Değişiklik
+        </label>
+        <div class="flex" style="gap:6px;">
+          <button class="btn btn-warn btn-sm" id="m-qsim-btn">⚡ Hızlı Bitir</button>
+          <button class="btn btn-primary btn-sm" id="m-finish-btn" style="display:none;">✅ Maçı Bitir ve Devam Et</button>
+        </div>
+      </div>
+      <div id="m-log" class="log-box"></div>
+    </div>
+  `;
+  document.getElementById('m-ment').onchange = (e) => { G.tactics.mentality = e.target.value; };
+  document.getElementById('m-sub-btn').onclick = openSubModal;
+  document.getElementById('m-spd-btn').onclick = (e) => {
+    M.speed = M.speed === 1 ? 2 : M.speed === 2 ? 4 : 1;
+    e.target.textContent = `⏩ Hız: ${M.speed}x`;
+    startMatchTimer();
+  };
+  document.getElementById('m-autosub').onchange = (e) => { G.autoSub = e.target.checked; };
+  document.getElementById('m-qsim-btn').onclick = fastFinishLiveMatch;
+  document.getElementById('m-finish-btn').onclick = finishMatchAndExit;
+  updateMatchLiveUI();
+}
+
+function updateMatchLiveUI() {
+  if (!M) return;
+  const minEl = document.getElementById('m-min');
+  const scEl = document.getElementById('m-score');
+  const prEl = document.getElementById('m-prog');
+  const stEl = document.getElementById('m-stats');
+  const lgEl = document.getElementById('m-log');
+  if (minEl) minEl.textContent = `${M.min}'`;
+  if (scEl) scEl.textContent = `${M.hs} - ${M.as}`;
+  if (prEl) prEl.style.width = `${Math.min(100, Math.round((M.min / 90) * 100))}%`;
+  if (stEl) stEl.innerHTML = `<span>Şut: ${M.hShots} - ${M.aShots}</span><span>Topla: %${M.hPoss} - %${100 - M.hPoss}</span><span>Değ: ${M.subsUsed}/5</span>`;
+  if (lgEl) lgEl.innerHTML = M.log.slice(0, 22).map(l => `<div>${l}</div>`).join('');
+}
+
+// 11. NEGOTIATION MODAL (BUY & LOAN, UP TO 3 ROUNDS)
+function openNegotiation(playerId, mode) {
+  const p = G.players[playerId];
+  const mc = G.clubs[G.myClubId];
+  if (!p) return;
+  const seller = p.clubId ? G.clubs[p.clubId] : null;
+  const initAmt = mode === 'loan' ? Math.max(200000, Math.round(p.value * 0.14 / 100000) * 100000) : p.value;
+  const initOpt = mode === 'loan' ? Math.round(p.value * 1.05 / 100000) * 100000 : 0;
+  window._neg = { playerId, mode, round: 1, ask: initAmt, opt: initOpt };
+  renderNegModal(p, seller, mode === 'loan' ? 'Kiralama bedeli ve isteğe bağlı satın alma opsiyonunu belirle.' : 'Bonservis teklifini sun.');
+}
+
+function renderNegModal(p, seller, msg) {
+  const n = window._neg;
+  openModal(`
+    <h3 style="margin:0 0 6px;">${n.mode === 'loan' ? '🤝 Kiralama Pazarlığı' : '💰 Bonservis Pazarlığı'} (Tur ${n.round}/3)</h3>
+    <div class="small" style="margin-bottom:8px;"><strong>${p.name}</strong> (${p.pos} • OVR ${p.ovr} • Yaş ${p.age}) — ${seller ? seller.name : 'Serbest'}</div>
+    <div class="banner" style="margin-bottom:10px;">${msg}</div>
+    <div class="small muted" style="margin-bottom:4px;">${n.mode === 'loan' ? 'Kiralama Bedeli (€):' : 'Bonservis Teklifi (€):'}</div>
+    <input type="number" id="neg-amt" value="${n.ask}" step="100000" style="margin-bottom:8px;">
+    ${n.mode === 'loan' ? `
+      <div class="small muted" style="margin-bottom:4px;">Satın Alma Opsiyonu (€, 0 = Opsiyonsuz):</div>
+      <input type="number" id="neg-opt" value="${n.opt}" step="500000" style="margin-bottom:10px;">` : ''}
+    <div class="grid-2">
+      <button class="btn" onclick="window._closeMod()">Vazgeç</button>
+      <button class="btn btn-primary" onclick="window._submitNeg()">Teklif Gönder</button>
+    </div>
+  `);
+}
+window._closeMod = closeModal;
+window._submitNeg = function() {
+  const n = window._neg;
+  const p = G.players[n.playerId];
+  const mc = G.clubs[G.myClubId];
+  const seller = G.clubs[p.clubId];
+  const amt = Math.max(0, Number(document.getElementById('neg-amt').value) || 0);
+  const opt = n.mode === 'loan' ? Math.max(0, Number(document.getElementById('neg-opt').value) || 0) : 0;
+  if (amt > mc.budget) { showToast('Bütçen yetersiz!'); return; }
+
+  const minAccept = n.mode === 'loan' ? Math.round(p.value * 0.13) : Math.round(p.value * 0.95);
+  if (seller && seller.squad.length <= 15) {
+    closeModal(); showToast(`${seller.name} kadrosu dar olduğu için teklifi reddetti.`); return;
+  }
+  if (amt >= minAccept) {
+    // Accepted!
+    mc.budget -= amt;
+    if (seller) {
+      seller.budget += amt;
+      seller.squad = seller.squad.filter(id => id !== p.id);
+    }
+    if (n.mode === 'loan') {
+      p.loanFrom = seller ? seller.id : null;
+      p.buyOption = opt;
+    } else {
+      p.loanFrom = null; p.buyOption = 0; p.contract = rand(3, 5);
+      if (!G.museum.recordTransfer || amt > G.museum.recordTransfer.amount) {
+        G.museum.recordTransfer = { name: p.name, amount: amt, season: seasonLabel(G.season) };
+      }
+    }
+    p.clubId = G.myClubId;
+    mc.squad.push(p.id);
+    G.news.unshift(`✍️ ${p.name}, ${n.mode === 'loan' ? 'kiralık olarak' : fmtMoney(amt) + ' bedelle'} ${mc.name} kadrosuna katıldı!`);
+    closeModal(); saveSlot(0); render();
+    showToast(`✅ ${p.name} transfer edildi!`);
+  } else if (n.round < 3) {
+    n.round++;
+    n.ask = Math.round(minAccept * 1.08 / 100000) * 100000;
+    renderNegModal(p, seller, `💬 ${seller ? seller.name : 'Kulüp'}: "Bu rakam düşük. ${fmtMoney(n.ask)} civarında anlaşabiliriz."`);
+  } else {
+    closeModal();
+    showToast(`❌ ${seller ? seller.name : 'Kulüp'} masadan kalktı.`);
+  }
+};
+
+// 12. SEASON ROLLOVER
+function startNextSeason() {
+  // Record champions & top scorer
+  const mc = G.clubs[G.myClubId];
+  const myLg = G.leagues[mc.leagueId];
+  const sortedLg = [...myLg.clubIds].sort((a, b) => {
+    const sa = G.clubs[a].stats, sb = G.clubs[b].stats;
+    return (sb.pts - sa.pts) || ((sb.gf - sb.ga) - (sa.gf - sa.ga)) || (sb.gf - sa.gf);
+  });
+  const champ = G.clubs[sortedLg[0]];
+  G.museum.champions.unshift({ season: seasonLabel(G.season), club: champ.name, league: myLg.name });
+  if (champ.id === G.myClubId) {
+    G.museum.trophies.push(`${seasonLabel(G.season)} ${myLg.name}`);
+    mc.budget += 12000000;
+  }
+  const topSc = Object.values(G.players).sort((a, b) => b.goals - a.goals)[0];
+  if (topSc) G.museum.topScorers.unshift({ season: seasonLabel(G.season), name: topSc.name, goals: topSc.goals });
+
+  // European spots strictly from current league standings
+  const nextEurope = createEuropeanCups(G.clubs, true);
+
+  // Return loans, apply Bosman transfers, age & develop/decline players
+  Object.values(G.players).forEach(p => {
+    if (p.loanFrom && G.clubs[p.loanFrom] && p.clubId) {
+      G.clubs[p.clubId].squad = G.clubs[p.clubId].squad.filter(id => id !== p.id);
+      p.clubId = p.loanFrom; p.loanFrom = null; p.buyOption = 0;
+      G.clubs[p.clubId].squad.push(p.id);
+    }
+    if (p.bosmanTo && G.clubs[p.bosmanTo]) {
+      if (p.clubId && G.clubs[p.clubId]) G.clubs[p.clubId].squad = G.clubs[p.clubId].squad.filter(id => id !== p.id);
+      p.clubId = p.bosmanTo; p.bosmanTo = null; p.contract = 3;
+      G.clubs[p.clubId].squad.push(p.id);
+    }
+    p.age++;
+    p.goals = 0; p.assists = 0; p.stamina = 100; p.injured = 0; p.suspended = 0;
+    const oldOvr = p.ovr;
+    if (p.age <= 22 && p.ovr < p.pot) p.ovr = Math.min(p.pot, p.ovr + rand(1, 3));
+    else if (p.age >= 33) p.ovr = Math.max(60, p.ovr - rand(1, 3));
+    p.delta = p.ovr - oldOvr;
+    p.value = calcValue(p.ovr, p.age);
+    p.wage = calcWage(p.ovr);
+    if (p.contract > 0) p.contract--;
+    if (p.contract === 0 && p.clubId && p.clubId !== G.myClubId) p.contract = rand(1, 3);
+  });
+
+  // Retire 37+ and generate youth regens
+  Object.values(G.clubs).forEach(c => {
+    c.stats = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+    c.squad = c.squad.filter(id => {
+      const p = G.players[id];
+      if (p && p.age >= 38 && Math.random() < 0.7) { delete G.players[id]; return false; }
+      return !!p;
+    });
+    const pool = NAME_POOLS[c.leagueId] || NAME_POOLS.en;
+    while (c.squad.length < 18) {
+      const pos = ['GK', 'DEF', 'MID', 'FWD'][rand(0, 3)];
+      const nm = pool[0][rand(0, pool[0].length - 1)] + ' ' + pool[1][rand(0, pool[1].length - 1)];
+      const np = makePlayer(nm, pos, clamp(c.baseOvr - rand(4, 10), 62, 78), rand(17, 19), c.id);
+      G.players[np.id] = np; c.squad.push(np.id);
+    }
+  });
+
+  G.season++;
+  G.week = 1;
+  mc.budget += G.sponsor.base;
+  LEAGUES_META.forEach(lm => { G.leagues[lm.id].fixtures = generateRoundRobin(G.leagues[lm.id].clubIds); });
+  G.cups = createNationalCups(G.clubs);
+  G.europe = nextEurope;
+  G.incomingOffers = [];
+  G.youthCandidates = generateYouthBatch(mc.leagueId, mc.facilities.youth);
+  G.news.unshift(`🗓️ ${seasonLabel(G.season)} sezonu başladı! Sponsor geliri: +${fmtMoney(G.sponsor.base)}`);
+
+  // Offer job from bigger club if board confidence is high
+  if (G.boardConf >= 82) {
+    const bigger = Object.values(G.clubs).filter(c => c.id !== G.myClubId && c.baseOvr >= mc.baseOvr + 2);
+    if (bigger.length) {
+      const offerClub = bigger[rand(0, bigger.length - 1)];
+      openModal(`
+        <h3 style="margin:0 0 6px;">💼 Büyük Kulüpten İş Teklifi!</h3>
+        <div class="small" style="margin-bottom:12px;">Başarılı sezonunun ardından <strong>${offerClub.name}</strong> (${fmtMoney(offerClub.budget)} bütçe) seni takımın başına istiyor!</div>
+        <div class="grid-2">
+          <button class="btn" onclick="window._closeMod()">Kulübümde Kal</button>
+          <button class="btn btn-primary" onclick="window._switchClub('${offerClub.id}')">Kabul Et</button>
+        </div>
+      `);
+    }
+  }
+  saveSlot(0);
+  render();
+}
+window._switchClub = function(cid) {
+  closeModal();
+  G.myClubId = cid;
+  G.boardConf = 75;
+  UI.selectedLeague = G.clubs[cid].leagueId;
+  G.news.unshift(`✍️ Yeni macera! ${G.clubs[cid].name} ile sözleşme imzaladın.`);
+  saveSlot(0); render();
+};
+
+// 13. RENDER VIEWS
+function render() {
+  document.body.classList.toggle('retro', UI.retro);
+  if (UI.screen === 'match' && M) { renderMatchShell(); return; }
+  if (UI.screen === 'start' || !G) { renderStart(); return; }
+  renderGame();
+}
+
+function renderStart() {
+  const saves = getAllSaves();
+  const clubs = CLUBS_DATA.filter(c => c[3] === UI.selectedLeaguePick);
+  document.getElementById('app').innerHTML = `
+    <div class="card" style="text-align:center;">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <span class="pill">⚽ v6.0</span>
+        <button class="btn btn-xs" id="btn-theme">${UI.retro ? '🌙 Modern Gece' : '🖥️ Retro 2003'}</button>
+      </div>
+      <div style="font-size:24px;font-weight:900;margin-bottom:4px;">ActualCoach: European Manager</div>
+      <div class="small muted">6 Büyük Avrupa Ligi • Güncel 2026/27 Kadroları • UEFA Lig Aşaması</div>
+    </div>
+
+    ${saves.some(Boolean) ? `
+      <div class="card">
+        <div class="bold" style="margin-bottom:8px;">💾 Kayıtlı Kariyerler</div>
+        ${saves.map((s, i) => s ? `
+          <div class="row-item">
+            <div class="min0">
+              <div class="bold trunc">Slot ${i + 1}: ${s.clubName}</div>
+              <div class="xs muted">${seasonLabel(s.season)} • ${s.week}. Hafta</div>
             </div>
-            ${hasLeague ? `
-              <div class="grid-2" style="margin-bottom:9px;">
-                <button class="btn btn-xs ${activeSub === 'league' ? 'btn-primary' : ''}" data-eusub="league">📊 Lig Aşaması (24)</button>
-                <button class="btn btn-xs ${activeSub === 'ko' ? 'btn-primary' : ''}" data-eusub="ko">⚔️ Eleme Turları</button>
-              </div>` : ''}
-            <div style="font-weight:800;margin-bottom:8px;">${br.name} ${br.winner ? `• 🏆 Şampiyon: ${G.clubs[br.winner].name}` : ''}</div>
-            ${euroContent}`;
+            <button class="btn btn-primary btn-sm" data-load="${i}">Devam Et</button>
+          </div>` : '').join('')}
+      </div>` : ''}
+
+    <div class="card">
+      <div class="bold" style="margin-bottom:8px;">🆕 Yeni Kariyer Başlat</div>
+      <div class="tabs">
+        ${LEAGUES_META.map(l => `<button class="tab ${UI.selectedLeaguePick === l.id ? 'active' : ''}" data-lpick="${l.id}">${l.flag} ${l.name}</button>`).join('')}
+      </div>
+      <div class="grid-2" style="max-height:300px;overflow-y:auto;margin-bottom:10px;">
+        ${clubs.map(c => `
+          <div class="row-item ${UI.selectedClubPick === c[0] ? 'selected' : ''}" data-cpick="${c[0]}" style="cursor:pointer;margin-bottom:0;">
+            <div class="flex min0">
+              ${clubBadge({ short: c[2], c1: c[6], c2: c[7] }, 26)}
+              <div class="min0">
+                <div class="bold trunc small">${c[1]}</div>
+                <div class="xs muted">OVR ${c[4]} • €${c[5]}M</div>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <button class="btn btn-primary btn-block" id="btn-start-career">🚀 Kariyere Başla</button>
+    </div>
+  `;
+  document.getElementById('btn-theme').onclick = () => { UI.retro = !UI.retro; render(); };
+  document.querySelectorAll('[data-load]').forEach(b => { b.onclick = () => loadSlot(+b.dataset.load); });
+  document.querySelectorAll('[data-lpick]').forEach(b => {
+    b.onclick = () => {
+      UI.selectedLeaguePick = b.dataset.lpick;
+      const first = CLUBS_DATA.find(c => c[3] === UI.selectedLeaguePick);
+      if (first) UI.selectedClubPick = first[0];
+      render();
+    };
+  });
+  document.querySelectorAll('[data-cpick]').forEach(b => { b.onclick = () => { UI.selectedClubPick = b.dataset.cpick; render(); }; });
+  document.getElementById('btn-start-career').onclick = () => createNewCareer(UI.selectedClubPick);
+}
+
+function renderGame() {
+  const mc = G.clubs[G.myClubId];
+  const tw = getTransferWindowStatus(G.week);
+  let content = '';
+
+  if (UI.tab === 'home') content = renderHomeTab(mc, tw);
+  else if (UI.tab === 'squad') content = renderSquadTab(mc);
+  else if (UI.tab === 'comp') content = renderCompTab();
+  else if (UI.tab === 'transfer') content = renderTransferTab(mc, tw);
+  else if (UI.tab === 'club') content = renderClubTab(mc);
+  else if (UI.tab === 'museum') content = renderMuseumTab();
+
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div class="flex min0">
+        ${clubBadge(mc, 28)}
+        <div class="min0">
+          <div class="bold trunc small">${mc.name}</div>
+          <div class="xs muted tabular">${seasonLabel(G.season)} • H${Math.min(G.week, TOTAL_WEEKS)}/${TOTAL_WEEKS} • ${fmtMoney(mc.budget)}</div>
+        </div>
+      </div>
+      <div class="flex" style="gap:5px;">
+        <button class="btn btn-xs" id="btn-sfx">${UI.sound ? '🔊' : '🔇'}</button>
+        <button class="btn btn-xs" id="btn-theme">${UI.retro ? '🌙' : '🖥️'}</button>
+        <button class="btn btn-xs" id="btn-menu">🏠</button>
+      </div>
+    </div>
+    ${content}
+    <div class="bottomnav">
+      <button class="navbtn ${UI.tab === 'home' ? 'active' : ''}" data-nav="home"><span class="ico">🏟️</span>Ana</button>
+      <button class="navbtn ${UI.tab === 'squad' ? 'active' : ''}" data-nav="squad"><span class="ico">👥</span>Kadro</button>
+      <button class="navbtn ${UI.tab === 'comp' ? 'active' : ''}" data-nav="comp"><span class="ico">🏆</span>Lig/Kupa</button>
+      <button class="navbtn ${UI.tab === 'transfer' ? 'active' : ''}" data-nav="transfer"><span class="ico">💼</span>Transfer</button>
+      <button class="navbtn ${UI.tab === 'club' ? 'active' : ''}" data-nav="club"><span class="ico">🏢</span>Kulüp</button>
+      <button class="navbtn ${UI.tab === 'museum' ? 'active' : ''}" data-nav="museum"><span class="ico">🏛️</span>Müze</button>
+    </div>
+  `;
+
+  document.getElementById('btn-sfx').onclick = () => { UI.sound = !UI.sound; render(); };
+  document.getElementById('btn-theme').onclick = () => { UI.retro = !UI.retro; render(); };
+  document.getElementById('btn-menu').onclick = () => { saveSlot(0); UI.screen = 'start'; render(); };
+  document.querySelectorAll('[data-nav]').forEach(b => { b.onclick = () => { UI.tab = b.dataset.nav; UI.swapIdx = null; render(); }; });
+  bindTabEvents();
+}
+
+function renderHomeTab(mc, tw) {
+  const fix = getNextFixture();
+  const seasonOver = G.week > TOTAL_WEEKS;
+  let matchCard = '';
+  if (seasonOver) {
+    matchCard = `
+      <div class="card" style="text-align:center;">
+        <div class="bold" style="font-size:16px;margin-bottom:6px;">🏁 ${seasonLabel(G.season)} Sezonu Tamamlandı!</div>
+        <div class="small muted" style="margin-bottom:10px;">Oyuncular yaşlanıp gelişecek, sözleşmeler ve Avrupa biletleri güncellenecek.</div>
+        <button class="btn btn-primary btn-block" id="btn-next-season">➡️ ${seasonLabel(G.season + 1)} Sezonuna Başla</button>
+      </div>`;
+  } else if (fix && fix.type !== 'bye') {
+    const hc = G.clubs[fix.match.h], ac = G.clubs[fix.match.a];
+    matchCard = `
+      <div class="card">
+        <div class="xs muted" style="margin-bottom:6px;">SIRADAKİ MAÇ • ${fix.label}</div>
+        <div class="flex-between" style="margin-bottom:10px;">
+          <div class="flex min0">${clubBadge(hc, 26)}<span class="bold trunc">${hc.name}</span></div>
+          <span class="pill">VS</span>
+          <div class="flex min0">${clubBadge(ac, 26)}<span class="bold trunc">${ac.name}</span></div>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-primary" id="btn-play-match">⚽ Maça Çık</button>
+          <button class="btn btn-warn" id="btn-quick-sim">⚡ Hızlı Simüle Et</button>
+        </div>
+      </div>`;
+  } else {
+    matchCard = `
+      <div class="card">
+        <div class="bold" style="margin-bottom:6px;">📅 ${G.week}. Hafta (Bu Hafta Maçın Yok)</div>
+        <button class="btn btn-primary btn-block" id="btn-play-match">⏩ Haftayı İlerlet</button>
+      </div>`;
+  }
+
+  return `
+    <div class="banner ${tw.deadline ? 'deadline' : tw.open ? 'open' : 'closed'}">${tw.label}</div>
+    ${matchCard}
+    <div class="card">
+      <div class="grid-3" style="text-align:center;">
+        <div><div class="xs muted">Yönetim Güveni</div><div class="bold">%${G.boardConf}</div><div class="bar"><div style="width:${G.boardConf}%"></div></div></div>
+        <div><div class="xs muted">Takım Gücü</div><div class="bold">${Math.round(getTeamStrength(G.myClubId, true))} OVR</div></div>
+        <div><div class="xs muted">Diziliş</div><div class="bold">${G.tactics.formation}</div></div>
+      </div>
+    </div>
+    ${G.incomingOffers.length ? `
+      <div class="card">
+        <div class="bold" style="margin-bottom:6px;">📩 Gelen Transfer Teklifleri</div>
+        ${G.incomingOffers.slice(0, 3).map(o => {
+          const p = G.players[o.playerId], b = G.clubs[o.buyerId];
+          if (!p || !b) return '';
+          return `<div class="row-item">
+            <div class="min0"><div class="bold small trunc">${p.name} → ${b.name}</div><div class="xs muted">Teklif: ${fmtMoney(o.amount)}</div></div>
+            <div class="flex" style="gap:4px;">
+              <button class="btn btn-primary btn-xs" data-acc-off="${o.id}">Kabul</button>
+              <button class="btn btn-danger btn-xs" data-rej-off="${o.id}">Red</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>` : ''}
+    <div class="card">
+      <div class="bold" style="margin-bottom:6px;">📰 Kulüp Haberleri</div>
+      <div class="small" style="display:flex;flex-direction:column;gap:5px;">
+        ${G.news.slice(0, 6).map(n => `<div>${n}</div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderSquadTab(mc) {
+  const sq = mc.squad.map(id => G.players[id]).filter(Boolean);
+  return `
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <span class="bold">📋 Taktik & Görevler</span>
+        <button class="btn btn-xs btn-primary" id="btn-auto-xi">⚡ En İyi 11</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:6px;">
+        <select id="t-form">${Object.keys(FORMATIONS).map(f => `<option value="${f}" ${G.tactics.formation === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
+        <select id="t-ment">
+          <option value="defensive" ${G.tactics.mentality === 'defensive' ? 'selected' : ''}>🛡️ Savunma</option>
+          <option value="balanced" ${G.tactics.mentality === 'balanced' ? 'selected' : ''}>⚖️ Dengeli</option>
+          <option value="attacking" ${G.tactics.mentality === 'attacking' ? 'selected' : ''}>⚔️ Hücum</option>
+        </select>
+        <select id="t-pres">
+          <option value="low" ${G.tactics.pressing === 'low' ? 'selected' : ''}>Düşük Pres</option>
+          <option value="normal" ${G.tactics.pressing === 'normal' ? 'selected' : ''}>Normal Pres</option>
+          <option value="high" ${G.tactics.pressing === 'high' ? 'selected' : ''}>Yüksek Pres</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div><div class="xs muted">Kaptan</div><select id="t-cap">${sq.slice(0, 11).map(p => `<option value="${p.id}" ${G.tactics.captainId === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}</select></div>
+        <div><div class="xs muted">Penaltıcı</div><select id="t-pen">${sq.slice(0, 11).map(p => `<option value="${p.id}" ${G.tactics.penTakerId === p.id ? 'selected' : ''}>${p.name}</option>`).join('')}</select></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="xs muted" style="margin-bottom:6px;">Yer değiştirmek için iki oyuncuya sırayla dokun. (İlk 11 + Yedekler)</div>
+      ${sq.map((p, i) => `
+        ${i === 11 ? '<div class="xs bold muted" style="margin:8px 0 4px;">YEDEKLER</div>' : ''}
+        <div class="row-item ${UI.swapIdx === i ? 'selected' : ''}" data-swap="${i}" style="cursor:pointer;">
+          <div class="flex min0">
+            <span class="pill pos-${p.pos}">${p.pos}</span>
+            <div class="min0">
+              <div class="bold small trunc">${p.name} ${p.delta > 0 ? '<span style="color:#10b981;">▲</span>' : p.delta < 0 ? '<span style="color:#ef4444;">▼</span>' : ''} ${p.loanFrom ? '<span class="xs">🤝</span>' : ''} ${p.injured ? `<span class="xs">🚑${p.injured}H</span>` : ''}</div>
+              <div class="xs muted">Yaş ${p.age} • Kond %${Math.round(p.stamina)} • Gol ${p.goals} • Söz ${p.contract}Y</div>
+            </div>
+          </div>
+          <span class="pill tabular">${p.ovr}</span>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function renderCompTab() {
+  let body = '';
+  if (UI.compTab === 'league') {
+    const lid = UI.selectedLeague || G.clubs[G.myClubId].leagueId;
+    const lg = G.leagues[lid];
+    const ranked = [...lg.clubIds].sort((a, b) => {
+      const sa = G.clubs[a].stats, sb = G.clubs[b].stats;
+      return (sb.pts - sa.pts) || ((sb.gf - sb.ga) - (sa.gf - sa.ga)) || (sb.gf - sa.gf);
+    });
+    body = `
+      <div class="tabs">${LEAGUES_META.map(l => `<button class="tab ${lid === l.id ? 'active' : ''}" data-vlg="${l.id}">${l.flag} ${l.name}</button>`).join('')}</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr></thead>
+        <tbody>${ranked.map((cid, i) => {
+          const c = G.clubs[cid], s = c.stats;
+          const z = i < 4 ? 'zone-ucl' : i < 6 ? 'zone-uel' : i >= ranked.length - 3 ? 'zone-rel' : '';
+          return `<tr class="${cid === G.myClubId ? 'my-row' : ''} ${z}">
+            <td>${i + 1}</td>
+            <td><div class="flex" style="gap:5px;">${clubBadge(c, 18)}<span>${c.name}</span></div></td>
+            <td class="tabular">${s.p}</td><td class="tabular">${s.w}</td><td class="tabular">${s.d}</td><td class="tabular">${s.l}</td>
+            <td class="tabular">${s.gf - s.ga}</td><td class="tabular"><strong>${s.pts}</strong></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>`;
+  } else if (UI.compTab === 'cup') {
+    const br = G.cups[G.clubs[G.myClubId].leagueId];
+    const rNames = ['Son 16', 'Çeyrek Final', 'Yarı Final', 'Final'];
+    body = `<div class="bold" style="margin-bottom:8px;">${br.name} ${br.winner ? `• 🏆 ${G.clubs[br.winner].name}` : ''}</div>` +
+      br.rounds.map((rd, ri) => rd.length ? `<div class="xs bold muted" style="margin:8px 0 4px;">${rNames[ri]}</div>` +
+        rd.map(m => `<div class="row-item"><span class="${m.w === m.h ? 'bold' : ''}">${G.clubs[m.h].short}</span><span class="pill tabular">${m.hs === null ? 'vs' : `${m.hs} - ${m.as}`}</span><span class="${m.w === m.a ? 'bold' : ''}">${G.clubs[m.a].short}</span></div>`).join('') : '').join('');
+  } else if (UI.compTab === 'europe') {
+    const ec = G.europe[UI.euroTab];
+    const sub = UI.euroSub === 'auto' ? (ec.phase === 'league' ? 'league' : 'ko') : UI.euroSub;
+    let inner = '';
+    if (sub === 'league') {
+      const ranked = getEuroLeagueTable(ec);
+      const myMs = ec.leagueRounds.map((rd, i) => {
+        const m = rd.find(x => x.h === G.myClubId || x.a === G.myClubId);
+        return m ? { i: i + 1, w: EURO_LEAGUE_WEEKS[i], m } : null;
+      }).filter(Boolean);
+      inner = (myMs.length ? `<div class="xs bold muted" style="margin-bottom:4px;">SENİN AVRUPA MAÇLARIN (6 MAÇ)</div>` +
+        myMs.map(x => `<div class="row-item"><span class="xs muted">H${x.w} • ${x.i}.M</span><span class="bold small">${G.clubs[x.m.h].short} ${x.m.hs === null ? 'vs' : `${x.m.hs}-${x.m.as}`} ${G.clubs[x.m.a].short}</span></div>`).join('') : '') +
+        `<div class="xs muted" style="margin:6px 0;">İlk <strong>16 takım</strong> Son 16'ya yükselir.</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr></thead>
+          <tbody>${ranked.map((cid, i) => {
+            const c = G.clubs[cid], s = ec.table[cid];
+            return `<tr class="${cid === G.myClubId ? 'my-row' : ''} ${i < 16 ? 'zone-ucl' : ''}">
+              <td>${i + 1}</td><td><div class="flex" style="gap:5px;">${clubBadge(c, 18)}<span>${c.name}</span></div></td>
+              <td class="tabular">${s.p}</td><td class="tabular">${s.w}</td><td class="tabular">${s.d}</td><td class="tabular">${s.l}</td>
+              <td class="tabular">${s.gf - s.ga}</td><td class="tabular"><strong>${s.pts}</strong></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+    } else {
+      const rNames = ['Son 16', 'Çeyrek Final', 'Yarı Final', 'Final'];
+      inner = ec.rounds[0].length ? ec.rounds.map((rd, ri) => rd.length ? `<div class="xs bold muted" style="margin:8px 0 4px;">${rNames[ri]}</div>` +
+        rd.map(m => `<div class="row-item"><span class="${m.w === m.h ? 'bold' : ''}">${G.clubs[m.h].short}</span><span class="pill tabular">${m.hs === null ? 'vs' : `${m.hs} - ${m.as}`}</span><span class="${m.w === m.a ? 'bold' : ''}">${G.clubs[m.a].short}</span></div>`).join('') : '').join('')
+        : `<div class="small muted">Eleme turları, 18. haftadaki Lig Aşaması bitince ilk 16 takım arasında başlayacak.</div>`;
+    }
+    body = `
+      <div class="tabs">
+        <button class="tab ${UI.euroTab === 'ucl' ? 'active' : ''}" data-et="ucl">🏆 Şampiyonlar Ligi</button>
+        <button class="tab ${UI.euroTab === 'uel' ? 'active' : ''}" data-et="uel">🟠 Avrupa Ligi</button>
+        <button class="tab ${UI.euroTab === 'uecl' ? 'active' : ''}" data-et="uecl">🟢 Konferans</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button class="btn btn-xs ${sub === 'league' ? 'btn-primary' : ''}" data-esub="league">📊 Lig Aşaması (24)</button>
+        <button class="btn btn-xs ${sub === 'ko' ? 'btn-primary' : ''}" data-esub="ko">⚔️ Eleme Turları</button>
+      </div>
+      ${inner}`;
+  }
+  return `
+    <div class="card">
+      <div class="tabs">
+        <button class="tab ${UI.compTab === 'league' ? 'active' : ''}" data-ct="league">📊 Ligler</button>
+        <button class="tab ${UI.compTab === 'cup' ? 'active' : ''}" data-ct="cup">🏅 Ulusal Kupa</button>
+        <button class="tab ${UI.compTab === 'europe' ? 'active' : ''}" data-ct="europe">🌍 Avrupa</button>
+      </div>
+      ${body}
+    </div>
+  `;
+}
+
+function renderTransferTab(mc, tw) {
+  const loanedIn = mc.squad.map(id => G.players[id]).filter(p => p && p.loanFrom && p.buyOption > 0);
+  let body = '';
+  if (UI.transferTab === 'market') {
+    const q = UI.marketSearch.toLowerCase();
+    const list = Object.values(G.players).filter(p => p.clubId && p.clubId !== G.myClubId &&
+      (UI.marketPos === 'ALL' || p.pos === UI.marketPos) &&
+      (!q || p.name.toLowerCase().includes(q) || G.clubs[p.clubId].name.toLowerCase().includes(q))
+    ).sort((a, b) => b.ovr - a.ovr).slice(0, 35);
+
+    body = `
+      ${loanedIn.length ? `<div class="banner open">🤝 Kiralık Opsiyonların: ${loanedIn.map(p => `<button class="btn btn-xs btn-primary" data-buyopt="${p.id}">${p.name} (${fmtMoney(p.buyOption)})</button>`).join(' ')}</div>` : ''}
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="tr-search" placeholder="Oyuncu veya kulüp ara..." value="${UI.marketSearch}">
+        <select id="tr-pos">
+          <option value="ALL" ${UI.marketPos === 'ALL' ? 'selected' : ''}>Tüm Mevkiler</option>
+          <option value="GK" ${UI.marketPos === 'GK' ? 'selected' : ''}>GK</option>
+          <option value="DEF" ${UI.marketPos === 'DEF' ? 'selected' : ''}>DEF</option>
+          <option value="MID" ${UI.marketPos === 'MID' ? 'selected' : ''}>MID</option>
+          <option value="FWD" ${UI.marketPos === 'FWD' ? 'selected' : ''}>FWD</option>
+        </select>
+      </div>
+      ${list.map(p => `
+        <div class="row-item">
+          <div class="min0">
+            <div class="bold small trunc"><span class="pill pos-${p.pos}">${p.pos}</span> ${p.name}</div>
+            <div class="xs muted">${G.clubs[p.clubId].name} • OVR ${p.ovr} • Yaş ${p.age} • ${fmtMoney(p.value)}</div>
+          </div>
+          <div class="flex" style="gap:4px;">
+            <button class="btn btn-xs" data-watch="${p.id}">${G.watchlist.includes(p.id) ? '★' : '☆'}</button>
+            <button class="btn btn-xs btn-blue" data-loan="${p.id}" ${tw.open ? '' : 'disabled'}>🤝</button>
+            <button class="btn btn-xs btn-primary" data-buy="${p.id}" ${tw.open ? '' : 'disabled'}>💰</button>
+          </div>
+        </div>`).join('')}`;
+  } else if (UI.transferTab === 'free') {
+    const list = G.freeAgents.map(id => G.players[id]).filter(Boolean);
+    body = `<div class="xs muted" style="margin-bottom:6px;">Serbest oyuncular transfer dönemi kapalıyken bile bedelsiz imzalanabilir.</div>` +
+      list.map(p => `<div class="row-item">
+        <div class="min0"><div class="bold small">${p.name} (${p.pos} • OVR ${p.ovr})</div><div class="xs muted">Yaş ${p.age} • Maaş ${fmtMoney(p.wage)}/hf</div></div>
+        <button class="btn btn-xs btn-primary" data-signfree="${p.id}">İmzala</button>
+      </div>`).join('');
+  } else if (UI.transferTab === 'bosman') {
+    const list = Object.values(G.players).filter(p => p.clubId && p.clubId !== G.myClubId && p.contract === 1 && !p.bosmanTo).sort((a, b) => b.ovr - a.ovr).slice(0, 25);
+    body = `<div class="xs muted" style="margin-bottom:6px;">19. haftadan itibaren sözleşmesi biten oyunculara 1 Temmuz için bedelsiz ön sözleşme imzalatabilirsin.</div>` +
+      list.map(p => `<div class="row-item">
+        <div class="min0"><div class="bold small">${p.name} (${p.pos} • OVR ${p.ovr})</div><div class="xs muted">${G.clubs[p.clubId].name} • Yaş ${p.age}</div></div>
+        <button class="btn btn-xs btn-primary" data-bosman="${p.id}" ${G.week >= 19 ? '' : 'disabled'}>Ön Sözleşme</button>
+      </div>`).join('');
+  } else if (UI.transferTab === 'watch') {
+    const list = G.watchlist.map(id => G.players[id]).filter(Boolean);
+    body = list.length ? list.map(p => `<div class="row-item">
+      <div class="min0"><div class="bold small">${p.name} (${p.pos} • OVR ${p.ovr})</div><div class="xs muted">${p.clubId ? G.clubs[p.clubId].name : 'Serbest'} • ${fmtMoney(p.value)}</div></div>
+      <button class="btn btn-xs btn-danger" data-watch="${p.id}">Çıkar</button>
+    </div>`).join('') : `<div class="small muted">Takip listen boş. Pazardan ☆ butonuna basarak oyuncu ekleyebilirsin.</div>`;
+  }
+  return `
+    <div class="banner ${tw.deadline ? 'deadline' : tw.open ? 'open' : 'closed'}">${tw.label}</div>
+    <div class="card">
+      <div class="tabs">
+        <button class="tab ${UI.transferTab === 'market' ? 'active' : ''}" data-tt="market">🌍 Pazar</button>
+        <button class="tab ${UI.transferTab === 'free' ? 'active' : ''}" data-tt="free">🆓 Serbest</button>
+        <button class="tab ${UI.transferTab === 'bosman' ? 'active' : ''}" data-tt="bosman">📝 Bosman</button>
+        <button class="tab ${UI.transferTab === 'watch' ? 'active' : ''}" data-tt="watch">⭐ Takip (${G.watchlist.length})</button>
+      </div>
+      ${body}
+    </div>
+  `;
+}
+
+function renderClubTab(mc) {
+  let body = '';
+  if (UI.clubTab === 'overview') {
+    body = `
+      <div class="row-item"><div><div class="bold">🏟️ Stadyum (${mc.stadium})</div><div class="xs muted">Kapasite: ${mc.cap.toLocaleString()} • Sv.${mc.facilities.stadium}</div></div><button class="btn btn-xs btn-primary" id="upg-stad">+€5M</button></div>
+      <div class="row-item"><div><div class="bold">🏋️ Antrenman Tesisleri</div><div class="xs muted">Sv.${mc.facilities.training}/5</div></div><button class="btn btn-xs btn-primary" id="upg-train">+€3M</button></div>
+      <div class="row-item"><div><div class="bold">🌱 Altyapı Akademisi</div><div class="xs muted">Sv.${mc.facilities.youth}/5</div></div><button class="btn btn-xs btn-primary" id="upg-youth">+€3M</button></div>
+      <div class="bold small" style="margin:10px 0 6px;">👕 Forma Sponsoru (${G.sponsor.name})</div>
+      <div class="grid-3">${SPONSORS.map(s => `<button class="btn btn-xs ${G.sponsor.id === s.id ? 'btn-primary' : ''}" data-spon="${s.id}">${s.name.split(' ')[0]}</button>`).join('')}</div>`;
+  } else if (UI.clubTab === 'staff') {
+    const items = [
+      ['assistant', '🧠 Yardımcı Antrenör', 'Maç gücü bonusu'],
+      ['fitness', '🏃 Kondisyoner', 'Haftalık kondisyon yenileme'],
+      ['gk', '🧤 Kaleci Antrenörü', 'Kaleci performansı'],
+      ['doctor', '🩺 Kulüp Doktoru', 'Sakatlık iyileşme hızı']
+    ];
+    body = items.map(([k, title, desc]) => `
+      <div class="row-item">
+        <div><div class="bold small">${title} (Sv.${G.staff[k]}/5)</div><div class="xs muted">${desc}</div></div>
+        <button class="btn btn-xs btn-primary" data-staff="${k}" ${G.staff[k] >= 5 ? 'disabled' : ''}>Yükselt (€${G.staff[k] * 1.5}M)</button>
+      </div>`).join('');
+  } else if (UI.clubTab === 'youth') {
+    body = `<div class="xs muted" style="margin-bottom:6px;">Altyapıdan A takıma genç yetenek çıkarabilirsin.</div>` +
+      (G.youthCandidates.length ? G.youthCandidates.map(y => `
+        <div class="row-item">
+          <div><div class="bold small">${y.name} (${y.pos})</div><div class="xs muted">Yaş ${y.age} • OVR ${y.ovr} • Potansiyel ${y.pot}</div></div>
+          <button class="btn btn-xs btn-primary" data-promote="${y.id}">A Takıma Al</button>
+        </div>`).join('') : `<div class="small muted">Bu sezonun tüm gençleri değerlendirildi.</div>`);
+  } else if (UI.clubTab === 'save') {
+    body = `
+      <div class="grid-3" style="margin-bottom:10px;">
+        <button class="btn btn-sm btn-primary" data-save="0">💾 Slot 1</button>
+        <button class="btn btn-sm btn-primary" data-save="1">💾 Slot 2</button>
+        <button class="btn btn-sm btn-primary" data-save="2">💾 Slot 3</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-sm" id="btn-export">📤 JSON Kopyala</button>
+        <button class="btn btn-sm" id="btn-import">📥 JSON Yükle</button>
+      </div>`;
+  }
+  return `
+    <div class="card">
+      <div class="tabs">
+        <button class="tab ${UI.clubTab === 'overview' ? 'active' : ''}" data-clt="overview">🏟️ Tesisler</button>
+        <button class="tab ${UI.clubTab === 'staff' ? 'active' : ''}" data-clt="staff">👔 Teknik Ekip</button>
+        <button class="tab ${UI.clubTab === 'youth' ? 'active' : ''}" data-clt="youth">🌱 Altyapı</button>
+        <button class="tab ${UI.clubTab === 'save' ? 'active' : ''}" data-clt="save">💾 Kayıt</button>
+      </div>
+      ${body}
+    </div>
+  `;
+}
+
+function renderMuseumTab() {
+  return `
+    <div class="card">
+      <div class="bold" style="margin-bottom:6px;">🏆 Kupa Dolabın (${G.museum.trophies.length})</div>
+      ${G.museum.trophies.length ? G.museum.trophies.map(t => `<div class="row-item">🏆 ${t}</div>`).join('') : `<div class="small muted">Henüz kupa kazanılmadı.</div>`}
+    </div>
+    <div class="card">
+      <div class="bold" style="margin-bottom:6px;">💎 Rekor Transferin</div>
+      <div class="small">${G.museum.recordTransfer ? `${G.museum.recordTransfer.name} — ${fmtMoney(G.museum.recordTransfer.amount)} (${G.museum.recordTransfer.season})` : 'Henüz transfer yapılmadı.'}</div>
+    </div>
+    <div class="card">
+      <div class="bold" style="margin-bottom:6px;">📜 Geçmiş Şampiyonlar & Gol Kralları</div>
+      ${G.museum.champions.length ? G.museum.champions.map((c, i) => `<div class="row-item"><span class="small">${c.season}: <strong>${c.club}</strong></span><span class="xs muted">${G.museum.topScorers[i] ? `⚽ ${G.museum.topScorers[i].name} (${G.museum.topScorers[i].goals})` : ''}</span></div>`).join('') : `<div class="small muted">İlk sezon tamamlandığında kayıtlar burada görünecek.</div>`}
+    </div>
+  `;
+}
+
+// 14. EVENT BINDINGS
+function bindTabEvents() {
+  const mc = G.clubs[G.myClubId];
+  if (UI.tab === 'home') {
+    const pm = document.getElementById('btn-play-match'); if (pm) pm.onclick = startMatchFlow;
+    const qs = document.getElementById('btn-quick-sim'); if (qs) qs.onclick = quickSimCurrentMatch;
+    const ns = document.getElementById('btn-next-season'); if (ns) ns.onclick = startNextSeason;
+    document.querySelectorAll('[data-acc-off]').forEach(b => {
+      b.onclick = () => {
+        const idx = G.incomingOffers.findIndex(o => o.id === b.dataset.accOff);
+        if (idx < 0) return;
+        const o = G.incomingOffers[idx], p = G.players[o.playerId], buyer = G.clubs[o.buyerId];
+        if (p && buyer && mc.squad.length > 14) {
+          mc.budget += o.amount; buyer.budget = Math.max(0, buyer.budget - o.amount);
+          mc.squad = mc.squad.filter(id => id !== p.id);
+          p.clubId = buyer.id; buyer.squad.push(p.id);
+          showToast(`💰 ${p.name}, ${fmtMoney(o.amount)} bedelle satıldı!`);
         }
-<!-- ... existing code ... -->
-        // Comp bindings
-        if (UI.tab === 'comp') {
-          document.querySelectorAll('[data-ct]').forEach(b => { b.onclick = () => { UI.compTab = b.dataset.ct; render(); }; });
-          document.querySelectorAll('[data-viewlg]').forEach(b => { b.onclick = () => { UI.selectedLeagueView = b.dataset.viewlg; render(); }; });
-          document.querySelectorAll('[data-eut]').forEach(b => { b.onclick = () => { UI.europeTab = b.dataset.eut; UI.euroSubTab = 'auto'; render(); }; });
-          document.querySelectorAll('[data-eusub]').forEach(b => { b.onclick = () => { UI.euroSubTab = b.dataset.eusub; render(); }; });
+        G.incomingOffers.splice(idx, 1); saveSlot(0); render();
+      };
+    });
+    document.querySelectorAll('[data-rej-off]').forEach(b => {
+      b.onclick = () => { G.incomingOffers = G.incomingOffers.filter(o => o.id !== b.dataset.rejOff); render(); };
+    });
+  } else if (UI.tab === 'squad') {
+    document.getElementById('btn-auto-xi').onclick = () => { autoSortSquad(mc, G.players, G.tactics.formation); render(); };
+    document.getElementById('t-form').onchange = e => { G.tactics.formation = e.target.value; autoSortSquad(mc, G.players, G.tactics.formation); render(); };
+    document.getElementById('t-ment').onchange = e => { G.tactics.mentality = e.target.value; };
+    document.getElementById('t-pres').onchange = e => { G.tactics.pressing = e.target.value; };
+    document.getElementById('t-cap').onchange = e => { G.tactics.captainId = e.target.value; };
+    document.getElementById('t-pen').onchange = e => { G.tactics.penTakerId = e.target.value; };
+    document.querySelectorAll('[data-swap]').forEach(el => {
+      el.onclick = () => {
+        const idx = +el.dataset.swap;
+        if (UI.swapIdx === null) UI.swapIdx = idx;
+        else {
+          const tmp = mc.squad[UI.swapIdx]; mc.squad[UI.swapIdx] = mc.squad[idx]; mc.squad[idx] = tmp;
+          UI.swapIdx = null;
         }
-<!-- ... existing code ... -->
+        render();
+      };
+    });
+  } else if (UI.tab === 'comp') {
+    document.querySelectorAll('[data-ct]').forEach(b => { b.onclick = () => { UI.compTab = b.dataset.ct; render(); }; });
+    document.querySelectorAll('[data-vlg]').forEach(b => { b.onclick = () => { UI.selectedLeague = b.dataset.vlg; render(); }; });
+    document.querySelectorAll('[data-et]').forEach(b => { b.onclick = () => { UI.euroTab = b.dataset.et; UI.euroSub = 'auto'; render(); }; });
+    document.querySelectorAll('[data-esub]').forEach(b => { b.onclick = () => { UI.euroSub = b.dataset.esub; render(); }; });
+  } else if (UI.tab === 'transfer') {
+    document.querySelectorAll('[data-tt]').forEach(b => { b.onclick = () => { UI.transferTab = b.dataset.tt; render(); }; });
+    const sr = document.getElementById('tr-search'); if (sr) sr.oninput = e => { UI.marketSearch = e.target.value; render(); };
+    const ps = document.getElementById('tr-pos'); if (ps) ps.onchange = e => { UI.marketPos = e.target.value; render(); };
+    document.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => openNegotiation(b.dataset.buy, 'buy'); });
+    document.querySelectorAll('[data-loan]').forEach(b => { b.onclick = () => openNegotiation(b.dataset.loan, 'loan'); });
+    document.querySelectorAll('[data-watch]').forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.watch;
+        if (G.watchlist.includes(id)) G.watchlist = G.watchlist.filter(x => x !== id);
+        else G.watchlist.push(id);
+        render();
+      };
+    });
+    document.querySelectorAll('[data-signfree]').forEach(b => {
+      b.onclick = () => {
+        const p = G.players[b.dataset.signfree];
+        if (!p) return;
+        G.freeAgents = G.freeAgents.filter(id => id !== p.id);
+        p.clubId = G.myClubId; p.contract = 3; mc.squad.push(p.id);
+        showToast(`✅ ${p.name} bedelsiz imzaladı!`); saveSlot(0); render();
+      };
+    });
+    document.querySelectorAll('[data-bosman]').forEach(b => {
+      b.onclick = () => {
+        const p = G.players[b.dataset.bosman];
+        if (!p) return;
+        p.bosmanTo = G.myClubId;
+        showToast(`📝 ${p.name} 1 Temmuz'da bedelsiz katılacak!`); render();
+      };
+    });
+    document.querySelectorAll('[data-buyopt]').forEach(b => {
+      b.onclick = () => {
+        const p = G.players[b.dataset.buyopt];
+        if (!p || mc.budget < p.buyOption) { showToast('Bütçe yetersiz!'); return; }
+        mc.budget -= p.buyOption;
+        if (p.loanFrom && G.clubs[p.loanFrom]) G.clubs[p.loanFrom].budget += p.buyOption;
+        p.loanFrom = null; p.buyOption = 0; p.contract = 4;
+        showToast(`✅ ${p.name} bonservisiyle alındı!`); saveSlot(0); render();
+      };
+    });
+  } else if (UI.tab === 'club') {
+    document.querySelectorAll('[data-clt]').forEach(b => { b.onclick = () => { UI.clubTab = b.dataset.clt; render(); }; });
+    const us = document.getElementById('upg-stad');
+    if (us) us.onclick = () => {
+      if (mc.budget < 5000000) { showToast('Bütçe yetersiz!'); return; }
+      mc.budget -= 5000000; mc.cap += 5000; mc.facilities.stadium++;
+      showToast('🏟️ Stadyum kapasitesi +5.000 artırıldı!'); render();
+    };
+    const ut = document.getElementById('upg-train');
+    if (ut) ut.onclick = () => {
+      if (mc.budget < 3000000 || mc.facilities.training >= 5) { showToast('Yükseltilemez.'); return; }
+      mc.budget -= 3000000; mc.facilities.training++; showToast('🏋️ Antrenman tesisleri yükseltildi!'); render();
+    };
+    const uy = document.getElementById('upg-youth');
+    if (uy) uy.onclick = () => {
+      if (mc.budget < 3000000 || mc.facilities.youth >= 5) { showToast('Yükseltilemez.'); return; }
+      mc.budget -= 3000000; mc.facilities.youth++; showToast('🌱 Altyapı akademisi yükseltildi!'); render();
+    };
+    document.querySelectorAll('[data-spon]').forEach(b => {
+      b.onclick = () => { G.sponsor = SPONSORS.find(s => s.id === b.dataset.spon) || SPONSORS[0]; showToast('👕 Forma sponsoru güncellendi!'); render(); };
+    });
+    document.querySelectorAll('[data-staff]').forEach(b => {
+      b.onclick = () => {
+        const k = b.dataset.staff, cost = G.staff[k] * 1500000;
+        if (mc.budget < cost || G.staff[k] >= 5) { showToast('Bütçe yetersiz!'); return; }
+        mc.budget -= cost; G.staff[k]++; showToast('👔 Teknik ekip yükseltildi!'); render();
+      };
+    });
+    document.querySelectorAll('[data-promote]').forEach(b => {
+      b.onclick = () => {
+        const y = G.youthCandidates.find(x => x.id === b.dataset.promote);
+        if (!y) return;
+        const p = makePlayer(y.name, y.pos, y.ovr, y.age, G.myClubId);
+        p.pot = y.pot; G.players[p.id] = p; mc.squad.push(p.id);
+        G.youthCandidates = G.youthCandidates.filter(x => x.id !== y.id);
+        showToast(`🌱 ${y.name} A takıma yükseldi!`); render();
+      };
+    });
+    document.querySelectorAll('[data-save]').forEach(b => {
+      b.onclick = () => { saveSlot(+b.dataset.save); showToast(`💾 Slot ${+b.dataset.save + 1} kaydedildi!`); };
+    });
+    const ex = document.getElementById('btn-export');
+    if (ex) ex.onclick = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = JSON.stringify(G); document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        showToast('📤 Kariyer JSON olarak kopyalandı!');
+      } catch (e) { showToast('Kopyalanamadı.'); }
+    };
+    const im = document.getElementById('btn-import');
+    if (im) im.onclick = () => {
+      openModal(`
+        <h3 style="margin:0 0 8px;">📥 JSON Kariyer Yükle</h3>
+        <textarea id="imp-txt" rows="5" style="width:100%;margin-bottom:10px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;"></textarea>
+        <div class="grid-2">
+          <button class="btn" onclick="window._closeMod()">İptal</button>
+          <button class="btn btn-primary" onclick="window._doImport()">Yükle</button>
+        </div>
+      `);
+    };
+  }
+}
+window._doImport = function() {
+  try {
+    const parsed = JSON.parse(document.getElementById('imp-txt').value);
+    if (!parsed || !parsed.clubs || !parsed.myClubId) throw new Error('Geçersiz veri');
+    G = parsed; closeModal(); saveSlot(0); render(); showToast('✅ Kariyer yüklendi!');
+  } catch (e) { showToast('❌ Geçersiz JSON verisi.'); }
+};
+
+// 15. SAFE BOOTSTRAP
+function init() {
+  try { render(); }
+  catch (e) { showFatalError(e.message || e, 0); }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
