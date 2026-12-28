@@ -1504,13 +1504,18 @@ function finishMatchAndExit() {
     if (res === 'W') hist.w++; else if (res === 'D') hist.d++; else hist.l++;
   }
 
+  const myFacRec = ensureFacilities(mc);
   mc.squad.slice(0, 11).forEach(id => {
     const p = G.players[id];
     if (p) { p.apps++; p.benchStreak = 0; p.stamina = clamp(p.stamina - (p.pos === 'GK' ? 1 : 2), 35, 100); }
   });
   mc.squad.slice(11).forEach(id => {
     const p = G.players[id];
-    if (p && !M.subbedOn.includes(p.id)) p.benchStreak++;
+    if (!p) return;
+    if (!M.subbedOn.includes(p.id)) p.benchStreak++;
+    if (!M.subbedOff.includes(p.id) && !M.subbedOn.includes(p.id)) {
+      p.stamina = clamp(p.stamina + rand(18, 24) + (myFacRec.medical - 1) * 3, 40, 100);
+    }
   });
 
   G.matchHistory.unshift({
@@ -1691,7 +1696,9 @@ function advanceWeek() {
 
   Object.values(G.players).forEach(p => {
     const medBonus = p.clubId === G.myClubId ? (myFac.medical - 1) * 2 : 0;
-    p.stamina = clamp(p.stamina + rand(9, 14) + medBonus, 40, 100);
+    const isBench = p.clubId === G.myClubId && mc.squad.indexOf(p.id) >= 11;
+    const restBonus = isBench ? rand(6, 10) : 0;
+    p.stamina = clamp(p.stamina + rand(10, 15) + medBonus + restBonus, 40, 100);
     if (p.injured > 0) {
       p.injured = Math.max(0, p.injured - 1);
       if (p.injured === 0 && p.clubId === G.myClubId) {
